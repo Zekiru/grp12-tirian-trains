@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Schedules | Tirian Trains</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            color: #243447;
+        }
+
+        form {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: white;
+        }
+
+        select, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #243447;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Trip Schedules</h1>
+
+    <form method="GET">
+        {{ form.as_p }}
+
+        <button type="submit">Search Trips</button>
+
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">
+            Clear Filters
+        </a>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Train Number</th>
+                <th>Route</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Duration</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for trip in trips %}
+                <tr>
+                    <td>{{ trip.train.train_id }}</td>
+                    <td>{{ trip.route.route_name }}</td>
+                    <td>{{ trip.origin_station.station_name }}</td>
+                    <td>{{ trip.destination_station.station_name }}</td>
+                    <td>{{ trip.trip_date }}</td>
+                    <td>{{ trip.departure_time }}</td>
+                    <td>{{ trip.arrival_time }}</td>
+                    <td>{{ trip.trip_duration }}</td>
+                    <td>{{ trip.trip_cost }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="9">No trip schedules found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
