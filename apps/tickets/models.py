@@ -28,7 +28,8 @@ class Customer(models.Model):
         verbose_name_plural = "customers"
         constraints = [
             models.UniqueConstraint(
-                fields=["customer_firstname", "middle_initial", "customer_lastname", "birth_date"],
+                fields=["customer_firstname", "middle_initial",
+                        "customer_lastname", "birth_date"],
                 name="unique_customer_identity",
             )
         ]
@@ -49,7 +50,8 @@ class Ticket(models.Model):
 
     def recalculate_total_cost(self):
         total = (
-            self.ticket_itineraries.aggregate(total=Sum("schedule__trip_cost"))["total"]
+            self.ticket_itineraries.aggregate(
+                total=Sum("schedule__trip_cost"))["total"]
             or Decimal("0.00")
         )
         Ticket.objects.filter(pk=self.pk).update(total_cost=total)
