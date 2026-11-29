@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Station Details | Tirian Trains</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            color: #243447;
+        }
+
+        .station-details {
+            background-color: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if station %}
+
+        <h1>Train Station Details</h1>
+
+        <div class="station-details">
+            <p><strong>Station Name:</strong> {{ station.station_name }}</p>
+            <p><strong>S-Series:</strong> {{ station.is_s_series|yesno:"Yes,No" }}</p>
+            <p><strong>A-Series:</strong> {{ station.is_a_series|yesno:"Yes,No" }}</p>
+        </div>
+
+    {% else %}
+
+        <h1>Station Not Found</h1>
+        <p>The requested train station does not exist.</p>
+
+    {% endif %}
+
+    <a href="{% url 'route_schedules:trip_schedule_list' %}">
+        Back to Trip Schedules
+    </a>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Stations | Tirian Trains</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            color: #243447;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #243447;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Train Stations</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Station Name</th>
+                <th>S-Series</th>
+                <th>A-Series</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for station in stations %}
+                <tr>
+                    <td>{{ station.station_name }}</td>
+                    <td>{{ station.is_s_series|yesno:"Yes,No" }}</td>
+                    <td>{{ station.is_a_series|yesno:"Yes,No" }}</td>
+                    <td>
+                        <a href="{% url 'route_schedules:train_station_detail' station.station_name %}">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No train stations found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p>
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">
+            Back to Trip Schedules
+        </a>
+    </p>
+
+</body>
+</html>
