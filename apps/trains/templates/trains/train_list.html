@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Trains | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Trains</h1>
+  <p><a href="{% url 'trains:train_create' %}">+ Add Train</a></p>
+
+  <form method="get" class="filters">
+    <div class="filter-group">
+      <label for="id_search">Search</label>
+      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="ID, series, number...">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_model_series">Model Series</label>
+      <input id="id_model_series" type="text" name="model_series" value="{{ request.GET.model_series }}" placeholder="e.g. A or S" size="10">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_disability_access">Disability Access</label>
+      <select id="id_disability_access" name="disability_access">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.disability_access == "true" %}selected{% endif %}>Accessible</option>
+        <option value="false" {% if request.GET.disability_access == "false" %}selected{% endif %}>Not Accessible</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_food_service">Food Service</label>
+      <select id="id_food_service" name="food_service">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.food_service == "true" %}selected{% endif %}>Has Food</option>
+        <option value="false" {% if request.GET.food_service == "false" %}selected{% endif %}>No Food</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ordering">Sort By</label>
+      <select id="id_ordering" name="ordering">
+        <option value="train_id" {% if request.GET.ordering == "train_id" %}selected{% endif %}>Train ID (Asc)</option>
+        <option value="-train_id" {% if request.GET.ordering == "-train_id" %}selected{% endif %}>Train ID (Desc)</option>
+        <option value="-max_speed" {% if request.GET.ordering == "-max_speed" %}selected{% endif %}>Max Speed (Desc)</option>
+        <option value="-seat_count" {% if request.GET.ordering == "-seat_count" %}selected{% endif %}>Seats (Desc)</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit">Apply</button>
+      <a href="{% url 'trains:train_list' %}">Reset</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Train ID</th>
+        <th>Model</th>
+        <th>Max Speed</th>
+        <th>Seats</th>
+        <th>Toilets</th>
+        <th>Amenities</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for train in trains %}
+        <tr>
+          <td><a href="{% url 'trains:train_detail' train.train_id %}">{{ train.train_id }}</a></td>
+          <td>{{ train.model_series }}-{{ train.model_number }}</td>
+          <td>{{ train.max_speed }} km/h</td>
+          <td>{{ train.seat_count }}</td>
+          <td>{{ train.toilet_count }}</td>
+          <td>
+            {% if train.reclining_seats %}Reclining{% endif %}
+            {% if train.folding_tables %}Tables{% endif %}
+            {% if train.disability_access %}Accessible{% endif %}
+            {% if train.luggage_storage %}Luggage{% endif %}
+            {% if train.vending_machines %}Vending{% endif %}
+            {% if train.food_service %}Food{% endif %}
+          </td>
+          <td>
+            <a href="{% url 'trains:train_update' train.train_id %}">Edit</a> |
+            <a href="{% url 'trains:train_delete' train.train_id %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No trains found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}

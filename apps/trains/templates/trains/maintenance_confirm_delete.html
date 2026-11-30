@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete Log #{{ log.pk }}{% endblock %}
+
+{% block content %}
+  <h1>Delete Maintenance Log #{{ log.pk }}?</h1>
+  <p>Are you sure you want to delete <strong>{{ log }}</strong> ({{ log.task }})?</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>
+    <a href="{% url 'trains:maintenance_list' %}">Cancel</a>
+  </form>
+{% endblock %}
