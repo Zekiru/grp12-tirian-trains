@@ -71,9 +71,8 @@ def get_route(route_name):
 
 def get_route_stations(route):
     return TrainStation.objects.filter(
-        routestation__route=route
+        routes__route=route
     ).order_by("station_name")
-
 
 def create_route(form):
     try:
