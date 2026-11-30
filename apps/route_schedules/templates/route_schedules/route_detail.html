@@ -13,14 +13,32 @@
             background-color: #f5f5f5;
         }
 
-        h1 {
+        h1, h2 {
             color: #243447;
+        }
+
+        a {
+            color: #245b8f;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .navigation {
+            margin-bottom: 20px;
         }
 
         .route-details {
             background-color: white;
             padding: 20px;
             border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .actions {
             margin-bottom: 20px;
         }
 
@@ -40,10 +58,20 @@
             background-color: #243447;
             color: white;
         }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
     </style>
 </head>
 
 <body>
+
+    <div class="navigation">
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
+        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
+    </div>
 
     {% if route %}
 
@@ -53,6 +81,12 @@
             <p><strong>Route Name:</strong> {{ route.route_name }}</p>
             <p><strong>Fixed Cost:</strong> {{ route.fixed_cost|default:"N/A" }}</p>
             <p><strong>Fixed Travel Duration:</strong> {{ route.fixed_travel_duration|default:"N/A" }}</p>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'route_schedules:update_route' route.route_name %}">
+                Edit Route
+            </a>
         </div>
 
         <h2>Stations on This Route</h2>

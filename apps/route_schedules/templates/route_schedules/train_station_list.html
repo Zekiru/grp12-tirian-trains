@@ -17,6 +17,20 @@
             color: #243447;
         }
 
+        a {
+            color: #245b8f;
+            text-decoration: none;
+            margin-right: 8px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .navigation {
+            margin-bottom: 20px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -44,13 +58,19 @@
 
     <h1>Train Stations</h1>
 
+    <div class="navigation">
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
+        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
+    </div>
+
     <table>
         <thead>
             <tr>
                 <th>Station Name</th>
                 <th>S-Series</th>
                 <th>A-Series</th>
-                <th>Details</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -58,11 +78,18 @@
             {% for station in stations %}
                 <tr>
                     <td>{{ station.station_name }}</td>
+
                     <td>{{ station.is_s_series|yesno:"Yes,No" }}</td>
+
                     <td>{{ station.is_a_series|yesno:"Yes,No" }}</td>
+
                     <td>
-                        <a href="{% url 'route_schedules:train_station_detail' station.station_name %}">
-                            View Details
+                        <a href="{% url 'route_schedules:train_station_detail' station.pk %}">
+                            View
+                        </a>
+
+                        <a href="{% url 'route_schedules:update_train_station' station.pk %}">
+                            Edit
                         </a>
                     </td>
                 </tr>
@@ -73,12 +100,6 @@
             {% endfor %}
         </tbody>
     </table>
-
-    <p>
-        <a href="{% url 'route_schedules:trip_schedule_list' %}">
-            Back to Trip Schedules
-        </a>
-    </p>
 
 </body>
 </html>

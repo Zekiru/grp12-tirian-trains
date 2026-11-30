@@ -17,6 +17,28 @@
             color: #243447;
         }
 
+        a {
+            color: #245b8f;
+            text-decoration: none;
+            margin-right: 8px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .navigation {
+            margin-bottom: 20px;
+        }
+
+        .create-link {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #243447;
+            color: white;
+            margin-bottom: 20px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -43,11 +65,17 @@
 <body>
 
     <h1>Train Routes</h1>
-    <p>
-    <a href="{% url 'route_schedules:create_route' %}">
-        Create New Route
+
+    <div class="navigation">
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
+        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
+    </div>
+
+    <a class="create-link"
+       href="{% url 'route_schedules:create_route' %}">
+        + Create New Route
     </a>
-</p>
 
     <table>
         <thead>
@@ -55,6 +83,7 @@
                 <th>Route Name</th>
                 <th>Fixed Cost</th>
                 <th>Fixed Travel Duration</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -62,26 +91,31 @@
             {% for route in routes %}
                 <tr>
                     <td>
-    <a href="{% url 'route_schedules:route_detail' route.route_name %}">
-        {{ route.route_name }}
-    </a>
-</td>
+                        <a href="{% url 'route_schedules:route_detail' route.route_name %}">
+                            {{ route.route_name }}
+                        </a>
+                    </td>
+
                     <td>{{ route.fixed_cost|default:"N/A" }}</td>
                     <td>{{ route.fixed_travel_duration|default:"N/A" }}</td>
+
+                    <td>
+                        <a href="{% url 'route_schedules:route_detail' route.route_name %}">
+                            View
+                        </a>
+
+                        <a href="{% url 'route_schedules:update_route' route.route_name %}">
+                            Edit
+                        </a>
+                    </td>
                 </tr>
             {% empty %}
                 <tr>
-                    <td colspan="3">No routes found.</td>
+                    <td colspan="4">No routes found.</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
-
-    <p>
-        <a href="{% url 'route_schedules:trip_schedule_list' %}">
-            Back to Trip Schedules
-        </a>
-    </p>
 
 </body>
 </html>
