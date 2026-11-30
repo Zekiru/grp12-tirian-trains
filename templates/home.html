@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Home | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Tirian Trains System</h1>
+  <p>Select a module to manage:</p>
+
+  <ul>
+    <li>
+      <strong>Trains &amp; Maintenance</strong> —
+      <a href="{% url 'trains:train_list' %}">Trains</a> |
+      <a href="{% url 'trains:crew_list' %}">Maintenance Crew</a> |
+      <a href="{% url 'trains:maintenance_list' %}">Maintenance Logs</a>
+    </li>
+
+    {# TODO: routes_schedules and tickets URLs: #}
+
+  </ul>
+{% endblock %}

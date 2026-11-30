@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Logs | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Maintenance Logs</h1>
+  <p><a href="{% url 'trains:maintenance_create' %}">+ Record Maintenance Log</a></p>
+
+  <form method="get" class="filters">
+    <div class="filter-group">
+      <label for="id_search">Search</label>
+      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="Task, train, crew...">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_train_id">Train ID</label>
+      <input id="id_train_id" type="text" name="train_id" value="{{ request.GET.train_id }}" placeholder="e.g. 451621" size="10">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_condition">Condition</label>
+      <select id="id_condition" name="condition">
+        <option value="">All Conditions</option>
+        <option value="0" {% if request.GET.condition == "0" %}selected{% endif %}>0 - Excellent</option>
+        <option value="1" {% if request.GET.condition == "1" %}selected{% endif %}>1 - Very Good</option>
+        <option value="2" {% if request.GET.condition == "2" %}selected{% endif %}>2 - Good</option>
+        <option value="3" {% if request.GET.condition == "3" %}selected{% endif %}>3 - Fair</option>
+        <option value="4" {% if request.GET.condition == "4" %}selected{% endif %}>4 - Poor</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_date_from">From Date</label>
+      <input id="id_date_from" type="date" name="date_from" value="{{ request.GET.date_from }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_date_to">To Date</label>
+      <input id="id_date_to" type="date" name="date_to" value="{{ request.GET.date_to }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ordering">Sort By</label>
+      <select id="id_ordering" name="ordering">
+        <option value="-maintenance_date" {% if request.GET.ordering == "-maintenance_date" %}selected{% endif %}>Newest First</option>
+        <option value="maintenance_date" {% if request.GET.ordering == "maintenance_date" %}selected{% endif %}>Oldest First</option>
+        <option value="condition" {% if request.GET.ordering == "condition" %}selected{% endif %}>Condition (Best)</option>
+        <option value="-condition" {% if request.GET.ordering == "-condition" %}selected{% endif %}>Condition (Worst)</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit">Apply</button>
+      <a href="{% url 'trains:maintenance_list' %}">Reset</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Date</th>
+        <th>Train</th>
+        <th>Crewmate</th>
+        <th>Condition</th>
+        <th>Task</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td>#{{ log.pk }}</td>
+          <td>{{ log.maintenance_date }}</td>
+          <td><a href="{% url 'trains:train_detail' log.train.train_id %}">{{ log.train }}</a></td>
+          <td><a href="{% url 'trains:crew_detail' log.crew.pk %}">{{ log.crew }}</a></td>
+          <td>{{ log.get_condition_display }}</td>
+          <td>{{ log.task }}</td>
+          <td>{{ log.description|default:"—" }}</td>
+          <td>
+            <a href="{% url 'trains:maintenance_update' log.pk %}">Edit</a> |
+            <a href="{% url 'trains:maintenance_delete' log.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No maintenance logs found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete Train {{ train.train_id }}{% endblock %}
+
+{% block content %}
+  <h1>Delete Train {{ train.train_id }}?</h1>
+  <p>Are you sure you want to delete <strong>{{ train }}</strong>? All associated maintenance logs will also be deleted.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>
+    <a href="{% url 'trains:train_detail' train.train_id %}">Cancel</a>
+  </form>
+{% endblock %}
