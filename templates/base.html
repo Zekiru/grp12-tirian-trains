@@ -18,6 +18,9 @@
     .messages { list-style: none; padding: 0; }
     .messages li { padding: 0.5rem 0.75rem; background: #eef6ff; border: 1px solid #99c2ff; margin-bottom: 0.5rem; }
     .pagination { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+    form.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin: 0.75rem 0; }
+    .filter-break { flex-basis: 100%; height: 0; }
+    .filter-group { display: flex; flex-direction: column; gap: 0.2rem; }
   </style>
 </head>
 <body>
@@ -65,5 +68,31 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+
+  <script>
+    document.querySelectorAll("form.filters").forEach((form) => {
+      form.addEventListener("submit", () => {
+        form.querySelectorAll("input, select").forEach((el) => {
+          const val = el.value.trim();
+          const isDefaultOrder =
+            el.name === "ordering" &&
+            (val === "train_id" || val === "crew_lastname" || val === "-maintenance_date");
+
+          if (!val || isDefaultOrder) {
+            el.disabled = true;
+          }
+        });
+      });
+    });
+
+    // Re-enable fields if the user navigates back via browser history (bfcache)
+    window.addEventListener("pageshow", () => {
+      document.querySelectorAll("form.filters input, form.filters select").forEach((el) => {
+        el.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>
 </body>
 </html>
