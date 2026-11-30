@@ -87,14 +87,32 @@ class SSeriesForm(forms.ModelForm):
             "s_station",
             "route_order",
         ]
+    def clean_s_station(self):
+        station = self.cleaned_data["s_station"]
+
+        if ASeries.objects.filter(a_station=station).exists():
+            raise forms.ValidationError(
+                "This station is already classified as A-Series."
+            )
+
+        return station
 
 class ASeriesForm(forms.ModelForm):
-
     class Meta:
         model = ASeries
         fields = [
             "a_station",
         ]
+
+    def clean_a_station(self):
+        station = self.cleaned_data["a_station"]
+
+        if SSeries.objects.filter(s_station=station).exists():
+            raise forms.ValidationError(
+                "This station is already classified as S-Series."
+            )
+
+        return station
 
 class ASeriesLinkForm(forms.ModelForm):
 
