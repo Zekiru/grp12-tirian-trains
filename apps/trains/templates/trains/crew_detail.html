@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ crew }} | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>{{ crew.crew_firstname }} {{ crew.crew_lastname }} ({{ crew }})</h1>
+  <p>
+    <a href="{% url 'trains:crew_list' %}">&larr; Back to Crew</a> |
+    <a href="{% url 'trains:crew_update' crew.pk %}">Edit</a> |
+    <a href="{% url 'trains:crew_delete' crew.pk %}">Delete</a>
+  </p>
+
+  <h2>Assigned Maintenance Logs</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Train</th>
+        <th>Task</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs_pagination.items %}
+        <tr>
+          <td>{{ log.maintenance_date }}</td>
+          <td><a href="{% url 'trains:train_detail' log.train.train_id %}">{{ log.train }}</a></td>
+          <td>{{ log.task }}</td>
+          <td>{{ log.get_condition_display }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No maintenance logs assigned to this crewmate.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=logs_pagination %}
+{% endblock %}

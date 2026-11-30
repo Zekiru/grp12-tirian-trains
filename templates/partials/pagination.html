@@ -1,0 +1,23 @@
+{% if pagination and pagination.total_pages > 1 %}
+  <div class="pagination">
+    <span>Showing {{ pagination.start_index }}–{{ pagination.end_index }} of {{ pagination.total_items }}</span>
+
+    {% if pagination.has_previous %}
+      <a href="?page={{ pagination.previous_page }}{{ pagination.query_string }}">&laquo; Prev</a>
+    {% endif %}
+
+    {% for num in pagination.page_range %}
+      {% if num == pagination.page_obj.paginator.ELLIPSIS %}
+        <span>…</span>
+      {% elif num == pagination.page %}
+        <strong>[{{ num }}]</strong>
+      {% else %}
+        <a href="?page={{ num }}{{ pagination.query_string }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+      <a href="?page={{ pagination.next_page }}{{ pagination.query_string }}">Next &raquo;</a>
+    {% endif %}
+  </div>
+{% endif %}

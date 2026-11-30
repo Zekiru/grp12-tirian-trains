@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if log %}Edit Log #{{ log.pk }}{% else %}Record Maintenance Log{% endif %}{% endblock %}
+
+{% block content %}
+  <h1>{% if log %}Edit Maintenance Log #{{ log.pk }}{% else %}Record Maintenance Log{% endif %}</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+    <a href="{{ request.META.HTTP_REFERER|default:'javascript:history.back()' }}">Cancel</a>
+  </form>
+{% endblock %}

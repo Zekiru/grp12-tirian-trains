@@ -9,13 +9,14 @@ from apps.route_schedules.models import (
     TrainStation,
     TripSchedule,
 )
-from apps.tickets.models import Customer, Ticket, TicketItinerary
+from apps.tickets.models import Customer, ItinerarySegment, Ticket, TicketItinerary
 from apps.trains.models import Maintenance, MaintenanceCrew, Train
 
 
 def reset_database() -> None:
     """Clear existing seeded records in reverse foreign-key dependency order."""
-    print("[RESET] Clearing existing records...")
+    print("[Reset] Clearing existing records...")
+    ItinerarySegment.objects.all().delete()
     TicketItinerary.objects.all().delete()
     Ticket.objects.all().delete()
     Customer.objects.all().delete()

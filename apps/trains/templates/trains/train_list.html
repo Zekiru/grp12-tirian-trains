@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Trains | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Trains</h1>
+  <p><a href="{% url 'trains:train_create' %}">+ Add Train</a></p>
+
+  <form method="get" class="filters">
+    <div class="filter-group">
+      <label for="id_search">Search</label>
+      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="ID, series, number...">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_model_series">Model Series</label>
+      <input id="id_model_series" type="text" name="model_series" value="{{ request.GET.model_series }}" placeholder="e.g. A or S" size="8">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_model_number">Model Number</label>
+      <input id="id_model_number" type="text" name="model_number" value="{{ request.GET.model_number }}" placeholder="e.g. 305" size="8">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_min_speed">Min Speed (km/h)</label>
+      <input id="id_min_speed" type="number" name="min_speed" value="{{ request.GET.min_speed }}" min="0" style="width: 6.5rem;">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_max_speed">Max Speed (km/h)</label>
+      <input id="id_max_speed" type="number" name="max_speed" value="{{ request.GET.max_speed }}" min="0" style="width: 6.5rem;">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_min_seats">Min Seats</label>
+      <input id="id_min_seats" type="number" name="min_seats" value="{{ request.GET.min_seats }}" min="0" style="width: 5.5rem;">
+    </div>
+    
+    <div class="filter-break"></div>
+
+    <div class="filter-group">
+      <label for="id_reclining_seats">Reclining Seats</label>
+      <select id="id_reclining_seats" name="reclining_seats">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.reclining_seats == "true" %}selected{% endif %}>Yes</option>
+        <option value="false" {% if request.GET.reclining_seats == "false" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_folding_tables">Folding Tables</label>
+      <select id="id_folding_tables" name="folding_tables">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.folding_tables == "true" %}selected{% endif %}>Yes</option>
+        <option value="false" {% if request.GET.folding_tables == "false" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_disability_access">Disability Access</label>
+      <select id="id_disability_access" name="disability_access">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.disability_access == "true" %}selected{% endif %}>Accessible</option>
+        <option value="false" {% if request.GET.disability_access == "false" %}selected{% endif %}>Not Accessible</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_luggage_storage">Luggage Storage</label>
+      <select id="id_luggage_storage" name="luggage_storage">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.luggage_storage == "true" %}selected{% endif %}>Yes</option>
+        <option value="false" {% if request.GET.luggage_storage == "false" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_vending_machines">Vending Machines</label>
+      <select id="id_vending_machines" name="vending_machines">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.vending_machines == "true" %}selected{% endif %}>Yes</option>
+        <option value="false" {% if request.GET.vending_machines == "false" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_food_service">Food Service</label>
+      <select id="id_food_service" name="food_service">
+        <option value="">Any</option>
+        <option value="true" {% if request.GET.food_service == "true" %}selected{% endif %}>Has Food</option>
+        <option value="false" {% if request.GET.food_service == "false" %}selected{% endif %}>No Food</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ordering">Sort By</label>
+      <select id="id_ordering" name="ordering">
+        <option value="train_id" {% if request.GET.ordering == "train_id" %}selected{% endif %}>Train ID (Asc)</option>
+        <option value="-train_id" {% if request.GET.ordering == "-train_id" %}selected{% endif %}>Train ID (Desc)</option>
+        <option value="model_series" {% if request.GET.ordering == "model_series" %}selected{% endif %}>Model Series (A–Z)</option>
+        <option value="-model_series" {% if request.GET.ordering == "-model_series" %}selected{% endif %}>Model Series (Z–A)</option>
+        <option value="-max_speed" {% if request.GET.ordering == "-max_speed" %}selected{% endif %}>Max Speed (Desc)</option>
+        <option value="max_speed" {% if request.GET.ordering == "max_speed" %}selected{% endif %}>Max Speed (Asc)</option>
+        <option value="-seat_count" {% if request.GET.ordering == "-seat_count" %}selected{% endif %}>Seats (Desc)</option>
+        <option value="seat_count" {% if request.GET.ordering == "seat_count" %}selected{% endif %}>Seats (Asc)</option>
+        <option value="-toilet_count" {% if request.GET.ordering == "-toilet_count" %}selected{% endif %}>Toilets (Desc)</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit">Apply</button>
+      <a href="{% url 'trains:train_list' %}">Reset</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Train ID</th>
+        <th>Model</th>
+        <th>Max Speed</th>
+        <th>Seats</th>
+        <th>Toilets</th>
+        <th>Amenities</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for train in trains %}
+        <tr>
+          <td><a href="{% url 'trains:train_detail' train.train_id %}">{{ train.train_id }}</a></td>
+          <td>{{ train.model_series }}-{{ train.model_number }}</td>
+          <td>{{ train.max_speed }} km/h</td>
+          <td>{{ train.seat_count }}</td>
+          <td>{{ train.toilet_count }}</td>
+          <td>
+            {% if train.reclining_seats %}Reclining{% endif %}
+            {% if train.folding_tables %}Tables{% endif %}
+            {% if train.disability_access %}Accessible{% endif %}
+            {% if train.luggage_storage %}Luggage{% endif %}
+            {% if train.vending_machines %}Vending{% endif %}
+            {% if train.food_service %}Food{% endif %}
+          </td>
+          <td>
+            <a href="{% url 'trains:train_update' train.train_id %}">Edit</a> |
+            <a href="{% url 'trains:train_delete' train.train_id %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No trains found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}
