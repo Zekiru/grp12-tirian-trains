@@ -1,14 +1,14 @@
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, UpdateView
-from .models import Customer, Ticket, TicketItinerary
-from .forms import CustomerForm, CustomerSearchForm, TicketForm, TicketItineraryForm
-from .services import get_customers
+from ..models import Customer, Ticket, TicketItinerary
+from ..forms import CustomerForm, CustomerSearchForm, TicketForm, TicketItineraryForm
+from ..services.services import get_customers
 
 
 class CustomersListView(ListView):
     model = Customer
-    template_name = "customers_list.html"
+    template_name = "tickets/customers_list.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

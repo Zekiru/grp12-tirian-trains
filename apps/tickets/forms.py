@@ -19,7 +19,8 @@ class CustomerSearchForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["customer_id"].choices = self._build_choices("pk", "All IDs")
+        self.fields["customer_id"].choices = self._build_choices(
+            "pk", "All IDs")
         self.fields["customer_lastname"].choices = self._build_choices(
             "customer_lastname", "All Last Names")
         self.fields["customer_firstname"].choices = self._build_choices(
@@ -39,6 +40,7 @@ class CustomerSearchForm(forms.Form):
         )
         return [("", empty_label)] + [(v, v) for v in values if v not in (None, "")]
 
+
 class TicketForm(forms.ModelForm):
     class Meta:
         model = Ticket
@@ -52,4 +54,4 @@ class TicketForm(forms.ModelForm):
 class TicketItineraryForm(forms.ModelForm):
     class Meta:
         model = TicketItinerary
-        fields = ['ticket', 'schedule', 'trip_order']
+        fields = ['ticket', 'trip_order']

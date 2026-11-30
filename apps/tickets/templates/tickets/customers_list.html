@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Customers | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Customers</h1>
+  <p><a href="{% url 'tickets:customer_create' %}">+ Add Customer</a></p>
+
+  <form method="get" class="filters">
+    <div class="filter-group">
+      <label for="id_search">Search Customers</label>
+      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="First or last name...">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ordering">Sort By</label>
+      <select id="id_ordering" name="ordering">
+        <option value="customer_lastname" {% if request.GET.ordering == "customer_lastname" %}selected{% endif %}>Last Name (A–Z)</option>
+        <option value="-customer_lastname" {% if request.GET.ordering == "-customer_lastname" %}selected{% endif %}>Last Name (Z–A)</option>
+        <option value="customer_firstname" {% if request.GET.ordering == "customer_firstname" %}selected{% endif %}>First Name (A–Z)</option>
+        <option value="-customer_firstname" {% if request.GET.ordering == "-customer_firstname" %}selected{% endif %}>First Name (Z-A)</option>
+    </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_gender">Gender</label>
+      <select id="id_gender" name="gender">
+        <option value="">All Genders</option>
+        <option value="0" {% if request.GET.gender == "0" %}selected{% endif %}>Male</option>
+        <option value="1" {% if request.GET.gender == "1" %}selected{% endif %}>Female</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit">Apply</button>
+      <a href="{% url 'tickets:customers_list' %}">Reset</a>
+    </div>
+  </form>
+
+<table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Middle Initial</th>
+        <th>Birth Date</th>
+        <th>Gender</th>
+        <th>Display</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for customer in customers %}
+        <tr>
+          <td>{{ customer.pk }}</td>
+          <td>{{ customer.customer_firstname }}</td>
+          <td>{{ customer.customer_lastname }}</td>
+          <td>{{ customer.middle_initial }}</td>
+          <td>{{ customer.birth_date }}</td>
+          <td>{{ customer.get_gender_display }}</td>
+          <td><a href="{% url 'tickets:customer_detail' customer.pk %}">{{ customer }}</a></td>
+          <td>
+            <a href="{% url 'tickets:customer_update' customer.pk %}">Edit</a> |
+            <a href="{% url 'tickets:customer_delete' customer.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No customers found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}

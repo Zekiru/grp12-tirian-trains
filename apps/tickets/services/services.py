@@ -1,10 +1,10 @@
-from .models import Customer
+from ..models import Customer
 
 
 def get_customers(pk=None, customer_lastname=None, customer_firstname=None,
                   middle_initial=None, birth_date=None, gender=None):
     customers = Customer.objects.all().order_by("pk")
-    
+
     if pk:
         customers = customers.filter(pk=pk)
 

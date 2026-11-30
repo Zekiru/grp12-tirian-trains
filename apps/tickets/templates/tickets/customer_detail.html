@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Customer {{ customer.customer_id }} | Tirian Trains{% endblock %}
+
+{% block content %}
+
+  <h1>Customer {{ customer.customer_id }}: ({{ customer }})</h1>
+  <p>
+    <a href="{% url 'tickets:customers_list' %}">&larr; Back to Customers</a> |
+    <a href="{% url 'tickets:customer_update' customer.pk %}">Edit</a> |
+    <a href="{% url 'tickets:customer_delete' customer.pk %}">Delete</a>
+  </p>
+
+  <ul>
+    <li><strong>Customer ID:</strong> {{ customer.pk }}</li>
+    <li><strong>Last Name:</strong> {{ customer.customer_lastname }}</li>
+    <li><strong>First Name:</strong> {{ customer.customer_firstname }}</li>
+    <li><strong>Middle Initial:</strong> {{ customer.middle_initial }}</li>
+    <li><strong>Birth Date:</strong> {{ customer.birth_date }}</li>
+    <li><strong>Gender:</strong> {{ customer.get_gender_display }}</li>
+  </ul>
+
+  {% endblock %}

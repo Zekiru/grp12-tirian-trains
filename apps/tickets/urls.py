@@ -1,12 +1,17 @@
 from django.urls import path
-from .views import (CustomersListView, CustomerDetailView, CustomerCreateView,
-                    TicketsListView, TicketDetailView, TicketCreateView,
-                    TicketItinerariesListView, TicketItineraryDetailView, TicketItineraryCreateView)
+from .views.customer import (CustomersListView, CustomerDetailView,
+                             CustomerCreateView, CustomerUpdateView, CustomerDeleteView)
+from .views.views import (TicketsListView, TicketDetailView, TicketCreateView,
+                          TicketItinerariesListView, TicketItineraryDetailView, TicketItineraryCreateView)
 
 urlpatterns = [
     path('customers', CustomersListView.as_view(), name="customers_list"),
     path('customer/<int:pk>', CustomerDetailView.as_view(), name="customer_detail"),
     path('customer/create', CustomerCreateView.as_view(), name="customer_create"),
+    path("customer/<int:pk>/edit/",
+         CustomerUpdateView.as_view(), name="customer_update"),
+    path("customer/<int:pk>/delete/",
+         CustomerDeleteView.as_view(), name="customer_delete"),
     path('tickets', TicketsListView.as_view(), name="tickets_list"),
     path('ticket/<int:pk>', TicketDetailView.as_view(), name="ticket_detail"),
     path('ticket/create', TicketCreateView.as_view(), name="ticket_create"),
