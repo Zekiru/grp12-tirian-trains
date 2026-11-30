@@ -17,6 +17,28 @@
             color: #243447;
         }
 
+        a {
+            color: #245b8f;
+            text-decoration: none;
+            margin-right: 8px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .navigation {
+            margin-bottom: 20px;
+        }
+
+        .create-link {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #243447;
+            color: white;
+            margin-bottom: 20px;
+        }
+
         form {
             margin-bottom: 25px;
             padding: 20px;
@@ -55,6 +77,17 @@
 
     <h1>Trip Schedules</h1>
 
+    <div class="navigation">
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
+        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
+    </div>
+
+    <a class="create-link"
+       href="{% url 'route_schedules:create_trip_schedule' %}">
+        + Create Trip Schedule
+    </a>
+
     <form method="GET">
         {{ form.as_p }}
 
@@ -77,6 +110,7 @@
                 <th>Arrival</th>
                 <th>Duration</th>
                 <th>Cost</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -92,10 +126,19 @@
                     <td>{{ trip.arrival_time }}</td>
                     <td>{{ trip.trip_duration }}</td>
                     <td>{{ trip.trip_cost }}</td>
+                    <td>
+                        <a href="{% url 'route_schedules:trip_schedule_detail' trip.pk %}">
+                            View
+                        </a>
+
+                        <a href="{% url 'route_schedules:update_trip_schedule' trip.pk %}">
+                            Edit
+                        </a>
+                    </td>
                 </tr>
             {% empty %}
                 <tr>
-                    <td colspan="9">No trip schedules found.</td>
+                    <td colspan="10">No trip schedules found.</td>
                 </tr>
             {% endfor %}
         </tbody>

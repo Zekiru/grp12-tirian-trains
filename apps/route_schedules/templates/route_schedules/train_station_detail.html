@@ -17,20 +17,36 @@
             color: #243447;
         }
 
+        a {
+            color: #245b8f;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .navigation {
+            margin-bottom: 20px;
+        }
+
         .station-details {
             background-color: white;
             padding: 20px;
             border: 1px solid #ddd;
-        }
-
-        a {
-            display: inline-block;
-            margin-top: 20px;
+            margin-bottom: 20px;
         }
     </style>
 </head>
 
 <body>
+
+    <div class="navigation">
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
+        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
+    </div>
 
     {% if station %}
 
@@ -42,6 +58,10 @@
             <p><strong>A-Series:</strong> {{ station.is_a_series|yesno:"Yes,No" }}</p>
         </div>
 
+        <a href="{% url 'route_schedules:update_train_station' station.pk %}">
+            Edit Station
+        </a>
+
     {% else %}
 
         <h1>Station Not Found</h1>
@@ -49,9 +69,11 @@
 
     {% endif %}
 
-    <a href="{% url 'route_schedules:trip_schedule_list' %}">
-        Back to Trip Schedules
-    </a>
+    <p>
+        <a href="{% url 'route_schedules:train_station_list' %}">
+            Back to Train Stations
+        </a>
+    </p>
 
 </body>
 </html>
