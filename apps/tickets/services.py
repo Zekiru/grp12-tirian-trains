@@ -3,15 +3,8 @@ from .models import Customer
 
 def get_customers(pk=None, customer_lastname=None, customer_firstname=None,
                   middle_initial=None, birth_date=None, gender=None):
-    customers = Customer.objects.select_related(
-        "pk"
-        "customer_lastname",
-        "customer_firstname",
-        "middle_initial",
-        "birth_date",
-        "gender",
-    ).all().order_by("pk")
-
+    customers = Customer.objects.all().order_by("pk")
+    
     if pk:
         customers = customers.filter(pk=pk)
 

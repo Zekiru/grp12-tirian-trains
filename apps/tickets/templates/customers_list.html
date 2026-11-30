@@ -84,7 +84,7 @@
                     <td>{{ customer.customer_firstname }}</td>
                     <td>{{ customer.middle_initial }}</td>
                     <td>{{ customer.birth_date }}</td>
-                    <td>{{ customer.gender }}</td>
+                    <td>{{ customer.get_gender_display }}</td>
                 </tr>
             {% empty %}
                 <tr>

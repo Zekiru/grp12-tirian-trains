@@ -1,5 +1,5 @@
 from django import forms
-from .models import Customer, Ticket, TicketItinerary
+from .models import Customer, Ticket, TicketItinerary, GENDER
 
 
 class CustomerForm(forms.ModelForm):
@@ -10,48 +10,34 @@ class CustomerForm(forms.ModelForm):
 
 
 class CustomerSearchForm(forms.Form):
-    customer_id = forms.ModelChoiceField(
-        queryset=Customer.objects.values("id").distinct(),
-        required=False,
-        empty_label="All IDs",
-        label="Customer ID",
-    )
+    customer_id = forms.ChoiceField(required=False, label="Customer ID")
+    customer_lastname = forms.ChoiceField(required=False, label="Last Name")
+    customer_firstname = forms.ChoiceField(required=False, label="First Name")
+    middle_initial = forms.ChoiceField(required=False, label="Middle Initial")
+    birth_date = forms.ChoiceField(required=False, label="Birth Date")
+    gender = forms.ChoiceField(required=False, label="Gender")
 
-    customer_lastname = forms.ModelChoiceField(
-        queryset=Customer.objects.values("customer_lastname").distinct(),
-        required=False,
-        empty_label="All Last Names",
-        label="Last Name",
-    )
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["customer_id"].choices = self._build_choices("pk", "All IDs")
+        self.fields["customer_lastname"].choices = self._build_choices(
+            "customer_lastname", "All Last Names")
+        self.fields["customer_firstname"].choices = self._build_choices(
+            "customer_firstname", "All First Names")
+        self.fields["middle_initial"].choices = self._build_choices(
+            "middle_initial", "All Middle Initials")
+        self.fields["birth_date"].choices = self._build_choices(
+            "birth_date", "All Birth Dates")
+        self.fields["gender"].choices = [("", "All Genders")] + GENDER
 
-    customer_firstname = forms.ModelChoiceField(
-        queryset=Customer.objects.values("customer_firstname").distinct(),
-        required=False,
-        empty_label="All First Names",
-        label="First Name",
-    )
-
-    middle_initial = forms.ModelChoiceField(
-        queryset=Customer.objects.values("middle_initial").distinct(),
-        required=False,
-        empty_label="All Middle Initials",
-        label="Middle Initial",
-    )
-
-    birth_date = forms.ModelChoiceField(
-        queryset=Customer.objects.values("birth_date").distinct(),
-        required=False,
-        empty_label="All Birth Dates",
-        label="Birth Date",
-    )
-
-    gender = forms.ModelChoiceField(
-        queryset=Customer.objects.values("gender").distinct(),
-        required=False,
-        empty_label="All Genders",
-        label="Gender",
-    )
-
+    @staticmethod
+    def _build_choices(field, empty_label):
+        values = (
+            Customer.objects.order_by(field)
+            .values_list(field, flat=True)
+            .distinct()
+        )
+        return [("", empty_label)] + [(v, v) for v in values if v not in (None, "")]
 
 class TicketForm(forms.ModelForm):
     class Meta:
