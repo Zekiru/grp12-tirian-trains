@@ -17,6 +17,12 @@ from ..services.trains import (
 )
 
 
+def _parse_optional_int(value: str | None) -> int | None:
+    if value and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
 class TrainListView(TemplateView):
     template_name = "trains/train_list.html"
 
@@ -27,8 +33,15 @@ class TrainListView(TemplateView):
         pagination = list_trains(
             search=params.get("search"),
             model_series=params.get("model_series"),
+            model_number=params.get("model_number"),
+            min_speed=_parse_optional_int(params.get("min_speed")),
+            max_speed=_parse_optional_int(params.get("max_speed")),
+            min_seats=_parse_optional_int(params.get("min_seats")),
             reclining_seats=params.get("reclining_seats"),
+            folding_tables=params.get("folding_tables"),
             disability_access=params.get("disability_access"),
+            luggage_storage=params.get("luggage_storage"),
+            vending_machines=params.get("vending_machines"),
             food_service=params.get("food_service"),
             ordering=params.get("ordering", "train_id"),
             request=self.request,

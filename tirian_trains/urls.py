@@ -23,5 +23,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('trains/', include('apps.trains.urls')),
     path('route-schedules/', include('apps.route_schedules.urls')),
+    # path("schedules/", include("apps.route_schedules.urls")),
     # path("tickets/", include("apps.tickets.urls")),
 ]

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Trip | Tirian Trains{% endblock %}
+
+{% block content %}
+    <h1>Delete Trip Schedule</h1>
+    <p>Are you sure you want to delete <strong>{{trip}}</strong>?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Cancel</a>
+    </form>
+
+{% endblock %}
+

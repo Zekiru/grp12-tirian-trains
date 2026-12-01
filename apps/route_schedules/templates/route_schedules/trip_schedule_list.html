@@ -1,102 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Trip Schedule | Tirian Trains{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trip Schedules | Tirian Trains</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background-color: #f5f5f5;
-        }
-
-        h1 {
-            color: #243447;
-        }
-
-        a {
-            color: #245b8f;
-            text-decoration: none;
-            margin-right: 8px;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .navigation {
-            margin-bottom: 20px;
-        }
-
-        .create-link {
-            display: inline-block;
-            padding: 10px 15px;
-            background-color: #243447;
-            color: white;
-            margin-bottom: 20px;
-        }
-
-        form {
-            margin-bottom: 25px;
-            padding: 20px;
-            background-color: white;
-        }
-
-        select, button {
-            padding: 8px;
-            margin: 5px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: white;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background-color: #243447;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-    </style>
-</head>
-
-<body>
+{% block content %}
 
     <h1>Trip Schedules</h1>
+    <p><a href="{% url 'route_schedules:create_trip_schedule' %}">+ Create Trip Schedule</a></p>
 
-    <div class="navigation">
-        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
-        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
-        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
-    </div>
+    <form method="get" class="filters">
+        <div class="filter-group">
+            <label for="{{ form.search.id_for_label }}">Search</label>
+            {{ form.search }}
+        </div>
 
-    <a class="create-link"
-       href="{% url 'route_schedules:create_trip_schedule' %}">
-        + Create Trip Schedule
-    </a>
+        <div class="filter-group">
+            <label for="{{ form.origin.id_for_label }}">Origin</label>
+            {{ form.origin }}     
+        </div>
 
-    <form method="GET">
-        {{ form.as_p }}
+        <div class="filter-group">
+            <label for="{{ form.destination.id_for_label }}">Destination</label>
+            {{ form.destination }} 
+        </div>
 
-        <button type="submit">Search Trips</button>
+        <div class="filter-group">
+            <label for="{{ form.date_from.id_for_label }}">Date From</label>
+            {{ form.date_from }}
+            {{ form.date_from.errors }}
+        </div>
 
-        <a href="{% url 'route_schedules:trip_schedule_list' %}">
-            Clear Filters
-        </a>
+        <div class="filter-group">
+            <label for="{{ form.date_to.id_for_label }}">Date To</label>
+            {{ form.date_to }}
+            {{ form.date_to.errors }}
+        </div>
+
+        <div class="filter-break"></div>
+
+        <div class="filter-group">
+            <label for="{{ form.min_cost.id_for_label }}">Min Cost</label>
+            {{ form.min_cost }}
+            {{ form.min_cost.errors }}
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.max_cost.id_for_label }}">Max Cost</label>
+            {{ form.max_cost }}
+            {{ form.max_cost.errors }}
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.ordering.id_for_label }}">Sort By</label>
+            {{ form.ordering }}
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit">Search Trips</button>
+
+            <a href="{% url 'route_schedules:trip_schedule_list' %}">Reset</a>
+        </div>
     </form>
+    
 
     <table>
         <thead>
@@ -127,13 +90,9 @@
                     <td>{{ trip.trip_duration }}</td>
                     <td>{{ trip.trip_cost }}</td>
                     <td>
-                        <a href="{% url 'route_schedules:trip_schedule_detail' trip.pk %}">
-                            View
-                        </a>
-
-                        <a href="{% url 'route_schedules:update_trip_schedule' trip.pk %}">
-                            Edit
-                        </a>
+                        <a href="{% url 'route_schedules:trip_schedule_detail' trip.pk %}">View</a> |
+                        <a href="{% url 'route_schedules:update_trip_schedule' trip.pk %}">Edit</a> |
+                        <a href="{% url 'route_schedules:delete_trip_schedule' trip.pk %}">Delete</a>
                     </td>
                 </tr>
             {% empty %}
@@ -144,5 +103,6 @@
         </tbody>
     </table>
 
-</body>
-</html>
+    {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}
+

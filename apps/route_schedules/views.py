@@ -6,17 +6,14 @@ from .models import TrainStation, Route, TripSchedule
 
 def trip_schedule_list(request):
     form = TripSearchForm(request.GET or None)
-    trips = []
-
-    if form.is_valid():
-        origin = form.cleaned_data["origin"]
-        destination = form.cleaned_data["destination"]
-        trips = get_trip_schedules(origin, destination)
+    filters = form.cleaned_data if form.is_valid() else {}
+    
+    trips = get_trip_schedules(**filters)
 
     return render(
         request,
         "route_schedules/trip_schedule_list.html",
-        {"form": form, "trips": trips},
+        {"form": form, "trips": trips,},
     )
 
 
@@ -63,6 +60,20 @@ def update_trip_schedule_view(request, schedule_id):
         request,
         "route_schedules/trip_schedule_form.html",
         {"form": form, "trip": trip},
+    )
+
+
+def delete_trip_schedule_view(request, schedule_id):
+    trip = get_object_or_404(TripSchedule, pk=schedule_id)
+
+    if request.method == "POST":
+        trip.delete()
+        return redirect("route_schedules:trip_schedule_list")
+
+    return render(
+        request,
+        "route_schedules/trip_schedule_delete.html",
+        {"trip": trip},
     )
 
 
