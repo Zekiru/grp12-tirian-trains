@@ -16,7 +16,6 @@ from ..services.ticket import (
     list_tickets,
     update_ticket,
 )
-# from ..services.maintenance import list_maintenance_logs
 
 
 class TicketsListView(TemplateView):
@@ -32,7 +31,6 @@ class TicketsListView(TemplateView):
             or params.get("ticket_id")
             or "id"
         )
-
 
         pagination = list_tickets(
             search=params.get("search"),
@@ -61,17 +59,7 @@ class TicketDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        params = self.request.GET
 
-        pagination = list_tickets(
-            customer=str(self.object.customer_id),
-            ordering=params.get("ordering", "-purchase_date"),
-            request=self.request,
-        )
-
-        context["customer_tickets_pagination"] = pagination
-        context["customer_tickets"] = pagination.items
-        
         segments_qs = (
             ItinerarySegment.objects.select_related(
                 "schedule__train",
@@ -101,9 +89,10 @@ class TicketCreateView(FormView):
             form.add_error(None, exc)
             return self.form_invalid(form)
         messages.success(self.request, "Ticket created.")
-        
+
         if ticket and ticket.pk:
-            self.success_url = reverse("tickets:ticket_detail", kwargs={"pk": ticket.pk})
+            self.success_url = reverse(
+                "tickets:ticket_detail", kwargs={"pk": ticket.pk})
 
         return super().form_valid(form)
 

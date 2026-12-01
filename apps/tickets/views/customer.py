@@ -14,7 +14,7 @@ from ..services.customer import (
     list_customers,
     update_customer,
 )
-# from ..services.maintenance import list_maintenance_logs
+from ..services.ticket import list_tickets
 
 
 class CustomersListView(TemplateView):
@@ -49,13 +49,19 @@ class CustomerDetailView(DetailView):
         except Customer.DoesNotExist as exc:
             raise Http404("Customer not found.") from exc
 
-    # def get_context_data(self, **kwargs):
-    #     context = super().get_context_data(**kwargs)
-    #     context["logs_pagination"] = list_customers(
-    #         customer_pk=self.object.pk,
-    #         request=self.request,
-    #     )
-    #     return context
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET
+
+        pagination = list_tickets(
+            customer=str(self.object.pk),
+            ordering=params.get("ordering", "-purchase_date"),
+            request=self.request,
+        )
+
+        context["customer_tickets_pagination"] = pagination
+        context["customer_tickets"] = pagination.items
+        return context
 
 
 class CustomerCreateView(FormView):
