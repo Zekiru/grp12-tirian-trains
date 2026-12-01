@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add Itinerary{% endblock %}
+
+{% block content %}
+  <h1>Add Itinerary</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+    {% if request.GET.ticket %}
+      <a href="{% url 'tickets:ticket_detail' request.GET.ticket %}">Cancel</a>
+    {% else %}
+      <a href="{% url 'tickets:tickets_list' %}">Cancel</a>
+    {% endif %}
+  </form>
+{% endblock %}

@@ -3,8 +3,7 @@ from .views.customer import (CustomersListView, CustomerDetailView,
                              CustomerCreateView, CustomerUpdateView, CustomerDeleteView)
 from .views.ticket import (TicketsListView, TicketDetailView, TicketCreateView,
                            TicketUpdateView, TicketDeleteView)
-from .views.ticket_itinerary import (TicketItinerariesListView, TicketItineraryDetailView,
-                                     TicketItineraryCreateView, TicketItineraryDeleteView)
+from .views.ticket_itinerary import (TicketItineraryCreateView, TicketItineraryDeleteView)
 
 
 urlpatterns = [
@@ -21,10 +20,6 @@ urlpatterns = [
     path("ticket/<int:pk>/edit/", TicketUpdateView.as_view(), name="ticket_update"),
     path("ticket/<int:pk>/delete/",
          TicketDeleteView.as_view(), name="ticket_delete"),
-    path('ticket_itineraries', TicketItinerariesListView.as_view(),
-         name="ticket_itineraries_list"),
-    path('ticket_itinerary/<int:pk>', TicketItineraryDetailView.as_view(),
-         name="ticket_itinerary_detail"),
     path('ticket_itinerary/create', TicketItineraryCreateView.as_view(),
          name="ticket_itinerary_create"),
     path("ticket_itinerary/<int:pk>/delete/",

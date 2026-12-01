@@ -15,23 +15,24 @@
     <li><strong>Passenger ID:</strong> {{ ticket.customer_id }}</li>
     <li><strong>Passenger:</strong> <a href="{% url 'tickets:customer_detail' ticket.customer_id %}">{{ ticket.customer }}</a></li>
     <li><strong>Purchase Date:</strong> {{ ticket.purchase_date }}</li>
-    <li><strong>Total Cost:</strong> {{ ticket.total_cost }}</li>
+    <li><strong>Total Cost:</strong> {{ ticket.total_cost }} Lion coins</li>
   </ul>
 
    <!-- Ticket Itinerary stuff here -->
   <h2>TRIP ITINERARY</h2>
   <table class="itinerary-table">
-    <thead>
-      <tr>
-        <th>Train #</th>
-        <th>Origin</th>
-        <th>Destination</th>
-        <th>Departure</th>
-        <th>Arrival</th>
-        <th>Duration</th>
-        <th>Cost</th>
-      </tr>
-    </thead>
+  <thead>
+    <tr>
+      <th>Train #</th>
+      <th>Origin</th>
+      <th>Destination</th>
+      <th>Departure</th>
+      <th>Arrival</th>
+      <th>Duration</th>
+      <th>Cost</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
     <tbody>
       {% for itinerary in ticket_itineraries %}
         {% for seg in itinerary.segments.all %}
@@ -41,21 +42,28 @@
             <td>{{ seg.schedule.destination_station }}</td>
             <td>{{ seg.schedule.departure_time|time:"H:i" }}</td>
             <td>{{ seg.schedule.arrival_time|time:"H:i" }}</td>
-            <td>{% if forloop.first %}{{ itinerary.total_travel_duration }}{% endif %}</td>
-            <td>{% if forloop.first %}{{ itinerary.journey_cost }} Lion coins{% endif %}</td>
+            <td>{{ itinerary.total_travel_duration }}</td>
+            <td>{{ itinerary.journey_cost }} Lion coins</td>
+            <td><a href="{% url 'tickets:ticket_itinerary_delete' itinerary.pk %}">Delete</a></td>
           </tr>
         {% empty %}
           <tr>
             <td colspan="5">No segments recorded</td>
             <td>{{ itinerary.total_travel_duration }}</td>
             <td>{{ itinerary.journey_cost }} Lion coins</td>
+            <td><a href="{% url 'tickets:ticket_itinerary_delete' itinerary.pk %}">Delete</a></td>
           </tr>
         {% endfor %}
       {% empty %}
         <tr>
-          <td colspan="7">No trip itinerary assigned to this ticket.</td>
+          <td colspan="8">No trip itinerary assigned to this ticket.</td>
         </tr>
       {% endfor %}
+      <tr>
+        <td colspan="8">
+          <a href="{% url 'tickets:ticket_itinerary_create' %}?ticket={{ ticket.pk }}">+ Add Itinerary</a>
+        </td>
+      </tr>
     </tbody>
   </table>
 

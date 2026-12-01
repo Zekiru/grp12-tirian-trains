@@ -58,7 +58,6 @@ class TicketForm(forms.ModelForm):
             ),
         }
 
-
 class TicketItineraryForm(forms.ModelForm):
     class Meta:
         model = TicketItinerary

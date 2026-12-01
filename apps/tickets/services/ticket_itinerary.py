@@ -1,149 +1,51 @@
 from __future__ import annotations
 
-from datetime import timedelta
-from typing import Any
-
-from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q, QuerySet
-from django.http import HttpRequest
-
-from apps.core.pagination import (
-    DEFAULT_PAGE_SIZE,
-    PaginationResult,
-    paginate_items,
-)
-
-from ..models import TicketItinerary, Ticket, Customer, ItinerarySegment
-from .utils import resolve_ordering
-
-ITINERARY_ALLOWED_ORDERING = {
-    "ticket__id",
-    "-ticket__id",
-    "journey_cost",
-    "-journey_cost",
-    "total_travel_duration",
-    "-total_travel_duration",
-}
-
-
-def list_itineraries(
-    *,
-    search: str | None = None,
-    ticket_pk: int | None = None,
-    cost_from: int | None = None,
-    cost_to: int | None = None,
-    duration_from: int | None = None,
-    duration_to: int | None = None,
-    ordering: str | None = "-ticket_pk",
-    page: int | str | None = 1,
-    page_size: int | str | None = DEFAULT_PAGE_SIZE,
-    request: HttpRequest | None = None,
-) -> PaginationResult[TicketItinerary]:
-    """Search, filter, order, and paginate Itinerary records."""
-    qs: QuerySet[TicketItinerary] = TicketItinerary.objects.select_related(
-        "ticket").all()
-
-    if search:
-        term = search.strip()
-        if term:
-            qs = qs.filter(
-                Q(origin_station__icontains=term)
-                | Q(destination_station__icontains=term)
-                | Q(ticket__ticket_pk__icontains=term)
-                | Q(ticket__customer__customer_firstname__icontains=term)
-                | Q(ticket__customer__customer_lastname__icontains=term)
-                | Q(ticket__customer__middle_initial__icontains=term)
-                | Q(ticket__customer__middle_initial__icontains=term)
-            )
-
-    if ticket_pk:
-        qs = qs.filter(ticket__id__iexact=ticket_pk.strip())
-
-    if ticket_pk is not None:
-        qs = qs.filter(ticket__id=ticket_pk)
-
-    if cost_from:
-        qs = qs.filter(journey_cost__gte=cost_from)
-
-    if cost_to:
-        qs = qs.filter(journey_cost__lte=cost_to)
-
-    if duration_from:
-        qs = qs.filter(total_travel_duration__gte=duration_from)
-
-    if duration_to:
-        qs = qs.filter(total_travel_duration__lte=duration_to)
-
-    order_by = resolve_ordering(
-        ordering, ITINERARY_ALLOWED_ORDERING, "-ticket__id")
-    qs = qs.order_by(order_by, "ticket__id", "trip_order")
-
-    return paginate_items(
-        qs,
-        page=page,
-        page_size=page_size,
-        request=request,
-    )
-
-
-def list_schedules(
-    *,
-    ticket_itinerary_pk: int | None = None,
-    ordering: str | None = "segment_order",
-    page: int | str | None = 1,
-    page_size: int | str | None = DEFAULT_PAGE_SIZE,
-    request: HttpRequest | None = None,
-) -> PaginationResult[TicketItinerary]:
-    """Search, filter, order, and paginate Schedule records."""
-    qs: QuerySet[ItinerarySegment] = ItinerarySegment.objects.select_related(
-        "ticket_itinerary").all()
-
-    if ticket_itinerary_pk:
-        qs = qs.filter(itinerary_id__exact=ticket_itinerary_pk)
-
-    if ticket_itinerary_pk is not None:
-        qs = qs.filter(itinerary_id=ticket_itinerary_pk)
-
-    order_by = resolve_ordering(
-        ordering, ITINERARY_ALLOWED_ORDERING, "segment_order")
-    qs = qs.order_by(order_by, "-id")
-
-    return paginate_items(
-        qs,
-        page=page,
-        page_size=page_size,
-        request=request,
-    )
+from django.db.models import Max
+from ..models import Ticket, TicketItinerary
 
 
 def get_itinerary(*, pk: int) -> TicketItinerary:
     """Retrieve a single Itinerary with related ticket and customer preloaded."""
-    return TicketItinerary.objects.select_related("ticket", "ticket__customer").get(pk=pk)
+    return TicketItinerary.objects.select_related(
+        "ticket", "ticket__customer"
+    ).get(pk=pk)
 
 
 @transaction.atomic
 def create_itinerary(
     *,
     ticket: Ticket | int,
-    customer: Customer | int,
+    trip_order: int | None = None,
 ) -> TicketItinerary:
-    """Validate and create a new Itinerary entry."""
-    ticket_obj = ticket if isinstance(
-        ticket, Ticket) else Ticket.objects.get(pk=ticket)
-    customer_obj = customer if isinstance(
-        customer, Customer) else Customer.objects.get(pk=customer)
+    """Validate and create a new Itinerary leg and recalculate totals."""
+    ticket_obj = (
+        ticket if isinstance(ticket, Ticket) else Ticket.objects.get(pk=ticket)
+    )
+
+    if trip_order is None:
+        max_order = (
+            ticket_obj.ticket_itineraries.aggregate(max_order=Max("trip_order"))[
+                "max_order"
+            ]
+            or 0
+        )
+        trip_order = max_order + 1
 
     itinerary = TicketItinerary(
         ticket=ticket_obj,
-        customer=customer_obj,
+        trip_order=trip_order,
     )
     itinerary.full_clean()
     itinerary.save()
+    itinerary.recalculate_summary()
+    ticket_obj.recalculate_total_cost()
     return itinerary
 
 
 @transaction.atomic
 def delete_itinerary(itinerary: TicketItinerary) -> None:
-    """Delete an Itinerary."""
+    """Delete an Itinerary leg and recalculate the parent ticket's total cost."""
+    ticket_obj = itinerary.ticket
     itinerary.delete()
+    ticket_obj.recalculate_total_cost()
