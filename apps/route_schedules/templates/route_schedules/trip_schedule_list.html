@@ -134,6 +134,9 @@
                         <a href="{% url 'route_schedules:update_trip_schedule' trip.pk %}">
                             Edit
                         </a>
+                        <a href="{% url 'route_schedules:delete_trip_schedule' trip.pk %}">
+                            Delete
+                        </a>
                     </td>
                 </tr>
             {% empty %}

@@ -66,6 +66,20 @@ def update_trip_schedule_view(request, schedule_id):
     )
 
 
+def delete_trip_schedule_view(request, schedule_id):
+    trip = get_object_or_404(TripSchedule, pk=schedule_id)
+
+    if request.method == "POST":
+        trip.delete()
+        return redirect("route_schedules:trip_schedule_list")
+
+    return render(
+        request,
+        "route_schedules/trip_schedule_delete.html",
+        {"trip": trip},
+    )
+
+
 
 def train_station_list(request):
     stations = get_train_stations()
