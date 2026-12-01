@@ -6,13 +6,17 @@ from .models import TripSchedule, TrainStation, Route, RouteStation, SSeries, AS
 from django.db.models import Q
 
 
-def get_trip_schedules(origin=None, destination=None, search=None):
+def get_trip_schedules(
+        origin=None, destination=None, search=None,
+        date_from=None, date_to=None,
+        min_cost=None, max_cost=None, ordering=None,
+    ):
     trips = TripSchedule.objects.select_related(
         "train",
         "route",
         "origin_station",
         "destination_station",
-    ).all().order_by("trip_date", "departure_time")
+    )
 
     if origin:
         trips = trips.filter(origin_station=origin)
@@ -27,9 +31,22 @@ def get_trip_schedules(origin=None, destination=None, search=None):
             | Q(origin_station__station_name__icontains=search)
             | Q(destination_station__station_name__icontains=search)
         )
+    if date_from:
+        trips = trips.filter(trip_date__gte=date_from)
 
+    if date_to:
+        trips = trips.filter(trip_date__lte=date_to)
 
-    return trips
+    if min_cost is not None:
+        trips = trips.filter(trip_cost__gte=min_cost)
+
+    if max_cost is not None:
+        trips = trips.filter(trip_cost__lte=max_cost)
+
+    if ordering:
+        return trips.order_by(ordering)
+    
+    return trips.order_by("trip_date", "departure_time")
 
 
 def get_trip_schedule(schedule_id):
@@ -173,16 +190,15 @@ def get_a_series_links(station=None):
     links = ASeriesLink.objects.select_related(
         "a_origin__a_station",
         "a_destination__a_station",
-    ).all().order_by(
+    ).order_by(
         "a_origin__a_station__station_name",
         "a_destination__a_station__station_name",
     )
 
     if station:
         links = links.filter(
-            a_origin__a_station=station
-        ) | links.filter(
-            a_destination__a_station=station
+            Q(a_origin__a_station=station) 
+            | Q(a_destination__a_station=station)
         )
 
     return links

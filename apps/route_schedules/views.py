@@ -6,14 +6,9 @@ from .models import TrainStation, Route, TripSchedule
 
 def trip_schedule_list(request):
     form = TripSearchForm(request.GET or None)
-    origin = destination = search = None
-
-    if form.is_valid():
-        origin = form.cleaned_data["origin"]
-        destination = form.cleaned_data["destination"]
-        search = form.cleaned_data.get("search")
+    filters = form.cleaned_data if form.is_valid() else {}
     
-    trips = get_trip_schedules(origin, destination, search)
+    trips = get_trip_schedules(**filters)
 
     return render(
         request,
