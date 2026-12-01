@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Trip Schedule Details | Tirian Trains{% endblock %}
+
+{% block content %}
+    <h1>Trip Schedule Details</h1>
+
+    <p><strong>Train:</strong> {{ trip.train }}</p>
+    <p><strong>Route:</strong> {{ trip.route }}</p>
+    <p><strong>Origin:</strong> {{ trip.origin_station }}</p>
+    <p><strong>Destination:</strong> {{ trip.destination_station }}</p>
+    <p><strong>Date:</strong> {{ trip.trip_date }}</p>
+    <p><strong>Departure:</strong> {{ trip.departure_time }}</p>
+    <p><strong>Arrival:</strong> {{ trip.arrival_time }}</p>
+    <p><strong>Duration:</strong> {{ trip.trip_duration }}</p>
+    <p><strong>Cost:</strong> {{ trip.trip_cost }}</p>
+
+    <a href="{% url 'route_schedules:update_trip_schedule' trip.pk %}">
+        Edit Schedule
+    </a>
+
+    <br><br>
+
+    <a href="{% url 'route_schedules:trip_schedule_list' %}">
+        Back to Schedules
+    </a>
+
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Trip Schedule | Tirian Trains{% endblock %}
+
+{% block content %}
+
+    <h1>Trip Schedules</h1>
+    <p><a href="{% url 'route_schedules:create_trip_schedule' %}">+ Create Trip Schedule</a></p>
+
+    <form method="get" class="filters">
+        <div class="filter-group">
+            <label for="{{ form.search.id_for_label }}">Search</label>
+            {{ form.search }}
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.origin.id_for_label }}">Origin</label>
+            {{ form.origin }}     
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.destination.id_for_label }}">Destination</label>
+            {{ form.destination }} 
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.date_from.id_for_label }}">Date From</label>
+            {{ form.date_from }}
+            {{ form.date_from.errors }}
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.date_to.id_for_label }}">Date To</label>
+            {{ form.date_to }}
+            {{ form.date_to.errors }}
+        </div>
+
+        <div class="filter-break"></div>
+
+        <div class="filter-group">
+            <label for="{{ form.min_cost.id_for_label }}">Min Cost</label>
+            {{ form.min_cost }}
+            {{ form.min_cost.errors }}
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.max_cost.id_for_label }}">Max Cost</label>
+            {{ form.max_cost }}
+            {{ form.max_cost.errors }}
+        </div>
+
+        <div class="filter-group">
+            <label for="{{ form.ordering.id_for_label }}">Sort By</label>
+            {{ form.ordering }}
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit">Search Trips</button>
+
+            <a href="{% url 'route_schedules:trip_schedule_list' %}">Reset</a>
+        </div>
+    </form>
+    
+
+    <table>
+        <thead>
+            <tr>
+                <th>Train Number</th>
+                <th>Route</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Duration</th>
+                <th>Cost</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for trip in trips %}
+                <tr>
+                    <td>{{ trip.train.train_id }}</td>
+                    <td>{{ trip.route.route_name }}</td>
+                    <td>{{ trip.origin_station.station_name }}</td>
+                    <td>{{ trip.destination_station.station_name }}</td>
+                    <td>{{ trip.trip_date }}</td>
+                    <td>{{ trip.departure_time }}</td>
+                    <td>{{ trip.arrival_time }}</td>
+                    <td>{{ trip.trip_duration }}</td>
+                    <td>{{ trip.trip_cost }}</td>
+                    <td>
+                        <a href="{% url 'route_schedules:trip_schedule_detail' trip.pk %}">View</a> |
+                        <a href="{% url 'route_schedules:update_trip_schedule' trip.pk %}">Edit</a> |
+                        <a href="{% url 'route_schedules:delete_trip_schedule' trip.pk %}">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="10">No trip schedules found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}
+

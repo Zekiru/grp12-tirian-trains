@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Train Routes | Tirian Trains{% endblock %}
+
+{% block content %}
+    <h1>Train Routes</h1>
+    <p><a href="{% url 'route_schedules:create_route' %}">+ Create New Route</a></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Route Name</th>
+                <th>Fixed Cost</th>
+                <th>Fixed Travel Duration</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for route in routes %}
+                <tr>
+                    <td>
+                        <a href="{% url 'route_schedules:route_detail' route.route_name %}">
+                            {{ route.route_name }}
+                        </a>
+                    </td>
+
+                    <td>{{ route.fixed_cost|default:"N/A" }}</td>
+                    <td>{{ route.fixed_travel_duration|default:"N/A" }}</td>
+
+                    <td>
+                        <a href="{% url 'route_schedules:route_detail' route.route_name %}">View</a> |
+                        <a href="{% url 'route_schedules:update_route' route.route_name %}">Edit</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No routes found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include "partials/pagination.html" with pagination=pagination %}
+
+{% endblock %}
+

@@ -12,15 +12,13 @@
     th, td { border: 1px solid #ccc; padding: 0.45rem 0.6rem; text-align: left; }
     th { background: #f4f4f4; }
     form.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin: 0.75rem 0; }
+    .filter-break { flex-basis: 100%; height: 0; }
     .filter-group { display: flex; flex-direction: column; gap: 0.2rem; }
     .filter-group label { font-size: 0.8rem; font-weight: 600; color: #333; }
     .filter-actions { display: flex; gap: 0.5rem; align-items: center; }
     .messages { list-style: none; padding: 0; }
     .messages li { padding: 0.5rem 0.75rem; background: #eef6ff; border: 1px solid #99c2ff; margin-bottom: 0.5rem; }
     .pagination { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; }
-    form.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin: 0.75rem 0; }
-    .filter-break { flex-basis: 100%; height: 0; }
-    .filter-group { display: flex; flex-direction: column; gap: 0.2rem; }
   </style>
 </head>
 <body>
@@ -30,29 +28,27 @@
 
     {% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
       {% if app == "trains" %}
-        <span><strong>Trains &amp; Maintenance:</strong></span>
+        <span><strong>Train Maintenance:</strong></span>
         <a href="{% url 'trains:train_list' %}" class="{% if 'train' in url_name %}active{% endif %}">Trains</a>
         <a href="{% url 'trains:crew_list' %}" class="{% if 'crew' in url_name %}active{% endif %}">Maintenance Crew</a>
         <a href="{% url 'trains:maintenance_list' %}" class="{% if 'maintenance' in url_name %}active{% endif %}">Maintenance Logs</a>
 
-      {# Uncomment as routes_schedules and tickets apps are wired up: #}
-      {% comment %}
-      {% elif app == "routes_schedules" %}
+      {% elif app == "route_schedules" %}
         <span><strong>Routes &amp; Schedules:</strong></span>
-        <a href="{% url 'routes_schedules:route_list' %}">Routes</a>
-        <a href="{% url 'routes_schedules:schedule_list' %}">Trip Schedules</a>
-      {% endcomment %}
+        <a href="{% url 'route_schedules:trip_schedule_list' %}" class="{% if 'trip_schedule' in url_name %}active{% endif %}">Trip Schedules</a>
+        <a href="{% url 'route_schedules:train_station_list' %}" class="{% if 'station' in url_name %}active{% endif %}">Train Stations</a>
+        <a href="{% url 'route_schedules:route_list' %}" class="{% if 'route' in url_name %}active{% endif %}">Routes</a>
 
       {% elif app == "tickets" %}
-        <span><strong>Tickets:</strong></span>
-        <a href="{% url 'tickets:tickets_list' %}">Tickets</a>
-        <a href="{% url 'tickets:customers_list' %}">Passengers</a>
+        <span><strong>Ticket Sales:</strong></span>
+        <a href="{% url 'tickets:tickets_list' %}" class="{% if 'ticket' in url_name %}active{% endif %}">Tickets</a>
+        <a href="{% url 'tickets:customers_list' %}" class="{% if 'customer' in url_name %}active{% endif %}">Passengers</a>
 
       {% else %}
         {# Top-level module switcher shown on the Home page #}
-        <a href="{% url 'trains:train_list' %}">Trains &amp; Maintenance</a>
-        {# <a href="{% url 'routes_schedules:schedule_list' %}">Routes &amp; Schedules</a> #}
-        {# <a href="{% url 'tickets:tickets_list' %}">Tickets</a> #}
+        <a href="{% url 'trains:train_list' %}">Train Maintenance</a>
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Routes &amp; Schedules</a>
+        <a href="{% url 'tickets:tickets_list' %}">Ticket Sales</a>
       {% endif %}
     {% endwith %}
   </nav>
@@ -92,7 +88,5 @@
       });
     });
   </script>
-</body>
-</html>
 </body>
 </html>

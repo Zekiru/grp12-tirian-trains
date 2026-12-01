@@ -21,7 +21,7 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path('admin/', admin.site.urls),
-    path("trains/", include("apps.trains.urls")),
-    # path("schedules/", include("apps.route_schedules.urls")),
+    path('trains/', include('apps.trains.urls')),
+    path('route-schedules/', include('apps.route_schedules.urls')),
     path("tickets/", include("apps.tickets.urls")),
 ]

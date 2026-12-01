@@ -7,13 +7,21 @@
 
   <ul>
     <li>
-      <strong>Trains &amp; Maintenance</strong> —
+      <strong>Train Maintenance</strong> —
       <a href="{% url 'trains:train_list' %}">Trains</a> |
       <a href="{% url 'trains:crew_list' %}">Maintenance Crew</a> |
       <a href="{% url 'trains:maintenance_list' %}">Maintenance Logs</a>
     </li>
-
-    {# TODO: routes_schedules and tickets URLs: #}
-
+    <li>
+      <strong>Routes &amp; Trip Scheduling</strong> —
+      <a href="{% url 'route_schedules:trip_schedule_list' %}">Trip Schedules</a> |
+      <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a> |
+      <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+    </li>
+    <li>
+      <strong>Ticket Sales</strong> —
+      <a href="{% url 'tickets:customers_list' %}">Passengers</a> |
+      <a href="{% url 'tickets:tickets_list' %}">Tickets</a>
+    </li>
   </ul>
 {% endblock %}

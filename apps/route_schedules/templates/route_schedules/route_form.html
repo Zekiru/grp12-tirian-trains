@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Create New Route | Tirian Trains{% endblock %}
+
+{% block content %}
+
+    {% if route %}
+        <h1>Update Route</h1>
+    {% else %}
+        <h1>Create New Route</h1>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+
+        <button type="submit">Save Route</button>
+    </form>
+
+    <p>
+        <a href="{% url 'route_schedules:route_list' %}">
+            Cancel
+        </a>
+    </p>
+
+{% endblock %}
+

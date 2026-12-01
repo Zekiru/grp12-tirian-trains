@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Route Detail | Tirian Trains{% endblock %}
+
+{% block content %}
+    {% if route %}
+
+        <h1>Route Details</h1>
+
+        <div class="route-details">
+            <p><strong>Route Name:</strong> {{ route.route_name }}</p>
+            <p><strong>Fixed Cost:</strong> {{ route.fixed_cost|default:"N/A" }}</p>
+            <p><strong>Fixed Travel Duration:</strong> {{ route.fixed_travel_duration|default:"N/A" }}</p>
+        </div>
+
+        <a href="{% url 'route_schedules:update_route' route.route_name %}">
+            Edit Route
+        </a>
+
+        <h2>Stations on This Route</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Station Name</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for station in stations %}
+                    <tr>
+                        <td>{{ station.station_name }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td>No stations assigned to this route.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <h1>Route Not Found</h1>
+        <p>The requested route does not exist.</p>
+
+    {% endif %}
+
+    <p>
+        <a href="{% url 'route_schedules:route_list' %}">
+            Back to Routes
+        </a>
+    </p>
+
+{% endblock %}
+

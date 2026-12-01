@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Train Stations | Tirian Trains{% endblock %}
+
+{% block content %}
+
+    <h1>Train Stations</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Station Name</th>
+                <th>S-Series</th>
+                <th>A-Series</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for station in stations %}
+                <tr>
+                    <td>{{ station.station_name }}</td>
+
+                    <td>{{ station.is_s_series|yesno:"Yes,No" }}</td>
+
+                    <td>{{ station.is_a_series|yesno:"Yes,No" }}</td>
+
+                    <td>
+                        <a href="{% url 'route_schedules:train_station_detail' station.pk %}">View</a> |
+                        <a href="{% url 'route_schedules:update_train_station' station.pk %}">Edit</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No train stations found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}
+
