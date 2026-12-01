@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ ticket.pk }} | Tirian Trains{% endblock %}
+
+{% block content %}
+
+  <h1>Ticket {{ ticket.pk }}</h1>
+  <p>
+    <a href="{% url 'tickets:ticket_list' %}">&larr; Back to Tickets</a> |
+    <a href="{% url 'tickets:ticket_update' ticket.pk %}">Edit</a> |
+    <a href="{% url 'tickets:ticket_delete' ticket.pk %}">Delete</a>
+  </p>
+
+  <ul>
+    <li><strong>Ticket ID:</strong> {{ ticket.pk }}</li>
+    <li><strong>Customer ID:</strong> {{ ticket.customer_id }}</li>
+    <li><strong>Customer:</strong> <a href="{% url 'tickets:customer_detail' ticket.customer_id %}">{{ ticket.customer }}</a></li>
+    <li><strong>Purchase Date:</strong> {{ ticket.purchase_date }}</li>
+    <li><strong>Total Cost:</strong> {{ ticket.total_cost }}</li>
+  </ul>
+
+  <h2>Tickets Bought by {{ ticket.customer }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Ticket ID</th>
+        <th>Purchase Date</th>
+        <th>Total Cost</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for customer_ticket in customer_tickets %}
+        <tr>
+          <td>{{ customer_ticket.pk }}</td>
+          <td>{{ customer_ticket.purchase_date }}</td>
+          <td>{{ customer_ticket.total_cost }}</td>
+          <td>
+            <a href="{% url 'tickets:ticket_update' customer_ticket.pk %}">Edit</a> |
+            <a href="{% url 'tickets:ticket_delete' customer_ticket.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No tickets found for this customer.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=customer_tickets_pagination %}
+
+  <!-- Ticket Itinerary stuff here -->
+  <h1>Ticket Itinerary stuff goes here</h1>
+
+{% endblock %}

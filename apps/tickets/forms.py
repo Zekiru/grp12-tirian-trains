@@ -14,7 +14,6 @@ class CustomerForm(forms.ModelForm):
             ),
         }
 
-
 class CustomerSearchForm(forms.Form):
     customer_id = forms.ChoiceField(required=False, label="Customer ID")
     customer_lastname = forms.ChoiceField(required=False, label="Last Name")
@@ -53,7 +52,10 @@ class TicketForm(forms.ModelForm):
         fields = ['customer', 'purchase_date']
 
         widgets = {
-            'purchase_date': forms.DateInput(attrs={'type': 'date'}),
+            'purchase_date': forms.DateInput(
+                attrs={'type': 'date'},
+                format='%Y-%m-%d',
+            ),
         }
 
 
