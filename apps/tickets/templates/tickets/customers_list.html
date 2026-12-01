@@ -30,6 +30,16 @@
       </select>
     </div>
 
+    <div class="filter-group">
+      <label for="id_date_from">Birthdays From</label>
+      <input id="id_date_from" type="date" name="date_from" value="{{ request.GET.date_from }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_date_to">Birthdays To</label>
+      <input id="id_date_to" type="date" name="date_to" value="{{ request.GET.date_to }}">
+    </div>
+
     <div class="filter-actions">
       <button type="submit">Apply</button>
       <a href="{% url 'tickets:customers_list' %}">Reset</a>

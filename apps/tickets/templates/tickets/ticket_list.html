@@ -8,31 +8,54 @@
   <form method="get" class="filters">
     <div class="filter-group">
       <label for="id_search">Search Tickets</label>
-      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="Ticket ID, Customer ID or name...">
+      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="Ticket ID or Customer name...">
     </div>
 
     <div class="filter-group">
-      <label for="id_ordering">Sort By</label>
-      <select id="id_ordering" name="ordering">
-        <option value="-purchase_date" {% if request.GET.ordering == "-purchase_date" %}selected{% endif %}>Purchase Date (Newest)</option>
-        <option value="purchase_date" {% if request.GET.ordering == "purchase_date" %}selected{% endif %}>Purchase Date (Oldest)</option>
-        <option value="total_cost" {% if request.GET.ordering == "total_cost" %}selected{% endif %}>Total Cost (Low–High)</option>
-        <option value="-total_cost" {% if request.GET.ordering == "-total_cost" %}selected{% endif %}>Total Cost (High–Low)</option>
-        <option value="id" {% if request.GET.ordering == "id" %}selected{% endif %}>Ticket ID (Low–High)</option>
-        <option value="-id" {% if request.GET.ordering == "-id" %}selected{% endif %}>Ticket ID (High–Low)</option>
-        <option value="customer_id" {% if request.GET.ordering == "customer_id" %}selected{% endif %}>Customer ID (Low–High)</option>
-        <option value="-customer_id" {% if request.GET.ordering == "-customer_id" %}selected{% endif %}>Customer ID (High–Low)</option>
+      <label for="id_purchase_date">Purchase Date</label>
+      <select id="id_purchase_date" name="purchase_date">
+        <option value="">No order selected</option>
+        <option value="-purchase_date" {% if request.GET.purchase_date == "-purchase_date" %}selected{% endif %}>Newest First</option>
+        <option value="purchase_date" {% if request.GET.purchase_date == "purchase_date" %}selected{% endif %}>Oldest First</option>
     </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_total_cost">Total Cost</label>
+      <select id="id_total_cost" name="total_cost">
+        <option value="">No order selected</option>
+        <option value="total_cost" {% if request.GET.total_cost == "total_cost" %}selected{% endif %}>Least -> Most Expensive</option>
+        <option value="-total_cost" {% if request.GET.total_cost == "-total_cost" %}selected{% endif %}>Most -> Least Expensive</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ticket_id">Ticket ID</label>
+      <select id="id_ticket_id" name="ticket_id">
+        <option value="">All Ticket IDs</option>
+        <option value="id" {% if request.GET.ticket_id == "id" %}selected{% endif %}>Ascending Order</option>
+        <option value="-id" {% if request.GET.ticket_id == "-id" %}selected{% endif %}>Descending Order</option>
+      </select>
     </div>
 
     <div class="filter-group">
       <label for="id_customer">Customer</label>
       <select id="id_customer" name="customer">
-        <option value="">All Customers</option>
+        <option value="">None selected</option>
         {% for customer in customers %}
           <option value="{{ customer.pk }}" {% if request.GET.customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ customer }}</option>
         {% endfor %}
       </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_date_from">From Date</label>
+      <input id="id_date_from" type="date" name="date_from" value="{{ request.GET.date_from }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_date_to">To Date</label>
+      <input id="id_date_to" type="date" name="date_to" value="{{ request.GET.date_to }}">
     </div>
 
     <div class="filter-actions">

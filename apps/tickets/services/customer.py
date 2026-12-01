@@ -45,6 +45,8 @@ def list_customers(
     customer_lastname: str | None = None,
     middle_initial: str | None = None,
     gender: int | str | None = None,
+    date_from: date | str | None = None,
+    date_to: date | str | None = None,
     ordering: str | None = "customer_lastname",
     page: int | str | None = 1,
     page_size: int | str | None = DEFAULT_PAGE_SIZE,
@@ -79,6 +81,12 @@ def list_customers(
                 qs = qs.filter(gender=gen_int)
         except (TypeError, ValueError):
             pass
+
+    if date_from:
+        qs = qs.filter(birth_date__gte=date_from)
+
+    if date_to:
+        qs = qs.filter(birth_date__lte=date_to)
 
     order_by = resolve_ordering(
         ordering, CUSTOMER_ALLOWED_ORDERING, "customer_lastname")

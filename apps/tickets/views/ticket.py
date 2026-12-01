@@ -24,10 +24,20 @@ class TicketsListView(TemplateView):
         context = super().get_context_data(**kwargs)
         params = self.request.GET
 
+        ordering = (
+            params.get("purchase_date")
+            or params.get("total_cost")
+            or params.get("ticket_id")
+            or "id"
+        )
+
+
         pagination = list_tickets(
             search=params.get("search"),
             customer=params.get("customer"),
-            ordering=params.get("ordering", "-purchase_date"),
+            date_from=params.get("date_from"),
+            date_to=params.get("date_to"),
+            ordering=ordering,
             request=self.request,
         )
         
