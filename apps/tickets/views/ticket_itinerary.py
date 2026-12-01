@@ -48,7 +48,6 @@ class TicketItineraryCreateView(FormView):
 class TicketItineraryDeleteView(DeleteView):
     template_name = "tickets/ticket_itinerary_confirm_delete.html"
     context_object_name = "itinerary"
-    success_url = reverse_lazy("tickets:tickets_list")
 
     def get_object(self, queryset=None):
         try:
@@ -57,12 +56,9 @@ class TicketItineraryDeleteView(DeleteView):
             raise Http404("Itinerary not found.") from exc
 
     def get_success_url(self):
-        if self.request.GET.get("next") == "ticket":
-            return reverse("tickets:ticket_detail", kwargs={"pk": self.object.ticket.pk})
-        return super().get_success_url()
+        return reverse("tickets:ticket_detail", kwargs={"pk": self.object.ticket.pk})
 
     def form_valid(self, form):
         delete_itinerary(self.object)
         messages.success(self.request, "Itinerary deleted.")
         return HttpResponseRedirect(self.get_success_url())
-
