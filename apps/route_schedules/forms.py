@@ -3,6 +3,7 @@ from django import forms
 
 from .models import TrainStation, Route, RouteStation, SSeries, ASeries, ASeriesLink, TripSchedule
 
+from .services import get_trip_path
 
 class TripSearchForm(forms.Form):
     ORDERING_CHOICES = [
@@ -217,6 +218,7 @@ class TripScheduleForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
+        route = cleaned_data.get("route")
         origin = cleaned_data.get("origin_station")
         destination = cleaned_data.get("destination_station")
 
@@ -225,5 +227,10 @@ class TripScheduleForm(forms.ModelForm):
                 "destination_station",
                 "Origin and destination cannot be the same station."
             )
-
+        elif route and origin and destination:
+            if get_trip_path(route, origin, destination) is None:
+                self.add_error(
+                    "destination_station",
+                    f"{destination} cannot be reached from {origin} on {route}."
+                )
         return cleaned_data

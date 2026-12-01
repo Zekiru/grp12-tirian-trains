@@ -4,7 +4,10 @@ from django.db import IntegrityError, transaction
 from .models import TripSchedule, TrainStation, Route, RouteStation, SSeries, ASeries, ASeriesLink
 
 from django.db.models import Q
+from collections import defaultdict, deque
 
+S_SERIES = "S-Series"
+A_SERIES = "A-Series"
 
 def get_trip_schedules(
         origin=None, destination=None, search=None,
@@ -157,6 +160,19 @@ def get_s_series_stations():
 def get_s_series_station(station):
     return SSeries.objects.get(s_station=station)
 
+def get_s_series_path(origin, destination):
+    order = list(
+        SSeries.objects.order_by("route_order").values_list("s_station_id", flat=True)
+    )
+    if origin.pk not in order or destination.pk not in order:
+        return None
+
+    i = order.index(origin.pk)
+    path = [origin.pk]
+    while path[-1] != destination.pk:
+        i = (i + 1) % len(order)  # wraps from last station back to first
+        path.append(order[i])
+    return path
 
 def create_s_series_station(form):
     return form.save()
@@ -178,6 +194,27 @@ def get_a_series_stations():
 def get_a_series_station(station):
     return ASeries.objects.get(a_station=station)
 
+def get_a_series_path(origin, destination):
+    graph = defaultdict(list)
+    links = ASeriesLink.objects.values_list(
+        "a_origin_id", "a_destination_id", "bidirectional"
+    )
+    for a, b, bidirectional in links:
+        graph[a].append(b)
+        if bidirectional:
+            graph[b].append(a)
+
+    queue = deque([[origin.pk]])
+    seen = {origin.pk}
+    while queue:
+        path = queue.popleft()
+        if path[-1] == destination.pk:
+            return path
+        for nxt in graph[path[-1]]:
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(path + [nxt])
+    return None
 
 def create_a_series_station(form):
     return form.save()
@@ -221,3 +258,20 @@ def update_a_series_link(form):
 
 def delete_a_series_link(link):
     link.delete()
+
+
+def get_trip_path(route, origin, destination):
+    if route.pk == S_SERIES:
+        return get_s_series_path(origin, destination)
+    if route.pk == A_SERIES:
+        return get_a_series_path(origin, destination)
+
+    # Any other route: both stations just need to belong to it.
+    on_route = set(
+        RouteStation.objects.filter(
+            route=route, station__in=[origin, destination]
+        ).values_list("station_id", flat=True)
+    )
+    if on_route == {origin.pk, destination.pk}:
+        return [origin.pk, destination.pk]
+    return None
