@@ -2,12 +2,6 @@
 {% block title %}Delete Trip | Tirian Trains{% endblock %}
 
 {% block content %}
-    <div class="navigation">
-        <a href="{% url 'route_schedules:trip_schedule_list' %}">Schedules</a>
-        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
-        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
-    </div>
-
     {% if station %}
 
         <h1>Train Station Details</h1>
