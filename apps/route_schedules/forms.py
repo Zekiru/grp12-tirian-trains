@@ -5,6 +5,11 @@ from .models import TrainStation, Route, RouteStation, SSeries, ASeries, ASeries
 
 
 class TripSearchForm(forms.Form):
+    search = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={"placeholder": "Train ID, route, station..."}),
+    )
+    
     origin = forms.ModelChoiceField(
         queryset=TrainStation.objects.all(),
         required=False,

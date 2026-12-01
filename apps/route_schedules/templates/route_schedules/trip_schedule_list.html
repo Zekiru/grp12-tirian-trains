@@ -8,6 +8,11 @@
 
     <form method="get" class="filters">
         <div class="filter-group">
+            <label for="{{ form.search.id_for_label }}">Search</label>
+            {{ form.search }}
+        </div>
+
+        <div class="filter-group">
             <label for="{{ form.origin.id_for_label }}">Origin</label>
             {{ form.origin }}     
         </div>

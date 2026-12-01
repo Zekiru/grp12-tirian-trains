@@ -3,9 +3,10 @@ from django.db import IntegrityError, transaction
 
 from .models import TripSchedule, TrainStation, Route, RouteStation, SSeries, ASeries, ASeriesLink
 
+from django.db.models import Q
 
 
-def get_trip_schedules(origin=None, destination=None):
+def get_trip_schedules(origin=None, destination=None, search=None):
     trips = TripSchedule.objects.select_related(
         "train",
         "route",
@@ -18,6 +19,15 @@ def get_trip_schedules(origin=None, destination=None):
 
     if destination:
         trips = trips.filter(destination_station=destination)
+
+    if search:
+        trips = trips.filter(
+            Q(train__train_id__icontains=search)
+            | Q(route__route_name__icontains=search)
+            | Q(origin_station__station_name__icontains=search)
+            | Q(destination_station__station_name__icontains=search)
+        )
+
 
     return trips
 
