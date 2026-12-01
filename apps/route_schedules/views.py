@@ -16,7 +16,12 @@ def trip_schedule_list(request):
     return render(
         request,
         "route_schedules/trip_schedule_list.html",
-        {"form": form, "trips": trips},
+        {
+            "form": form, 
+            "trips": trips,
+            "stations": get_train_stations(),
+            "routes": get_routes(),
+        },
     )
 
 

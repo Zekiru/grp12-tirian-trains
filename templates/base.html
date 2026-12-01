@@ -35,18 +35,16 @@
         <a href="{% url 'trains:crew_list' %}" class="{% if 'crew' in url_name %}active{% endif %}">Maintenance Crew</a>
         <a href="{% url 'trains:maintenance_list' %}" class="{% if 'maintenance' in url_name %}active{% endif %}">Maintenance Logs</a>
 
-      {# Uncomment as routes_schedules and tickets apps are wired up: #}
-      {% comment %}
-      {% elif app == "routes_schedules" %}
+      {% elif app == "route_schedules" %}
         <span><strong>Routes &amp; Schedules:</strong></span>
-        <a href="{% url 'routes_schedules:route_list' %}">Routes</a>
-        <a href="{% url 'routes_schedules:schedule_list' %}">Trip Schedules</a>
+        <a href="{% url 'route_schedules:trip_schedule_list' %}">Trip Schedules</a>
+        <a href="{% url 'route_schedules:route_list' %}">Routes</a>
+        <a href="{% url 'route_schedules:train_station_list' %}">Train Stations</a>
 
       {% elif app == "tickets" %}
         <span><strong>Tickets:</strong></span>
         <a href="{% url 'tickets:ticket_list' %}">Tickets</a>
         <a href="{% url 'tickets:passenger_list' %}">Passengers</a>
-      {% endcomment %}
 
       {% else %}
         {# Top-level module switcher shown on the Home page #}
