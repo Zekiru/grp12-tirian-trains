@@ -3,7 +3,7 @@ from django import forms
 
 from .models import TrainStation, Route, RouteStation, SSeries, ASeries, ASeriesLink, TripSchedule
 
-from .services import get_trip_path
+from .services import get_trip_path, train_matches_route
 
 class TripSearchForm(forms.Form):
     ORDERING_CHOICES = [
@@ -218,9 +218,16 @@ class TripScheduleForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
+        train = cleaned_data.get("train")
         route = cleaned_data.get("route")
         origin = cleaned_data.get("origin_station")
         destination = cleaned_data.get("destination_station")
+
+        if train and route and not train_matches_route(train, route):
+            self.add_error(
+                "train",
+                f"Train {train.train_id} (series {train.model_series}) cannot run on {route}."
+            )
 
         if origin and destination and origin == destination:
             self.add_error(

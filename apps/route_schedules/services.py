@@ -9,6 +9,17 @@ from collections import defaultdict, deque
 S_SERIES = "S-Series"
 A_SERIES = "A-Series"
 
+ROUTE_TRAIN_SERIES = {
+    S_SERIES: "S",
+    A_SERIES: "A",
+}
+
+def train_matches_route(train, route):
+    required = ROUTE_TRAIN_SERIES.get(route.pk)
+    if required is None:
+        return True
+    return train.model_series.strip().upper() == required
+
 def get_trip_schedules(
         origin=None, destination=None, search=None,
         date_from=None, date_to=None,
