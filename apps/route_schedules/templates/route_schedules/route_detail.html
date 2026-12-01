@@ -12,11 +12,9 @@
             <p><strong>Fixed Travel Duration:</strong> {{ route.fixed_travel_duration|default:"N/A" }}</p>
         </div>
 
-        <div class="filter-actions">
-            <a href="{% url 'route_schedules:update_route' route.route_name %}">
-                Edit Route
-            </a>
-        </div>
+        <a href="{% url 'route_schedules:update_route' route.route_name %}">
+            Edit Route
+        </a>
 
         <h2>Stations on This Route</h2>
 

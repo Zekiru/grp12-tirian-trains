@@ -3,7 +3,11 @@
 
 {% block content %}
 
-    <h1>Create New Route</h1>
+    {% if route %}
+        <h1>Update Route</h1>
+    {% else %}
+        <h1>Create New Route</h1>
+    {% endif %}
 
     <form method="POST">
         {% csrf_token %}
@@ -11,12 +15,12 @@
         {{ form.non_field_errors }}
         {{ form.as_p }}
 
-        <button type="submit">Create Route</button>
+        <button type="submit">Save Route</button>
     </form>
 
     <p>
         <a href="{% url 'route_schedules:route_list' %}">
-            Back to Routes
+            Cancel
         </a>
     </p>
 
