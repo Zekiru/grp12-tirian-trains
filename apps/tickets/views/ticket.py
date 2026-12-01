@@ -18,7 +18,7 @@ from ..services.ticket import (
 
 
 class TicketsListView(TemplateView):
-    template_name = "tickets/ticket_list.html"
+    template_name = "tickets/tickets_list.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -30,7 +30,7 @@ class TicketsListView(TemplateView):
             ordering=params.get("ordering", "-purchase_date"),
             request=self.request,
         )
-        
+
         context["pagination"] = pagination
         context["tickets"] = pagination.items
         context["customers"] = Customer.objects.all()
@@ -56,17 +56,16 @@ class TicketDetailView(DetailView):
             ordering=params.get("ordering", "-purchase_date"),
             request=self.request,
         )
-        
+
         context["customer_tickets_pagination"] = pagination
         context["customer_tickets"] = pagination.items
         return context
 
 
-
 class TicketCreateView(FormView):
     template_name = "tickets/ticket_form.html"
     form_class = TicketForm
-    success_url = reverse_lazy("tickets:ticket_list")
+    success_url = reverse_lazy("tickets:tickets_list")
 
     def form_valid(self, form):
         try:
@@ -82,7 +81,7 @@ class TicketUpdateView(UpdateView):
     template_name = "tickets/ticket_form.html"
     form_class = TicketForm
     context_object_name = "ticket"
-    success_url = reverse_lazy("tickets:ticket_list")
+    success_url = reverse_lazy("tickets:tickets_list")
 
     def get_object(self, queryset=None):
         try:
@@ -104,7 +103,7 @@ class TicketUpdateView(UpdateView):
 class TicketDeleteView(DeleteView):
     template_name = "tickets/ticket_confirm_delete.html"
     context_object_name = "ticket"
-    success_url = reverse_lazy("tickets:ticket_list")
+    success_url = reverse_lazy("tickets:tickets_list")
 
     def get_object(self, queryset=None):
         try:

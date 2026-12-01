@@ -3,15 +3,15 @@
 
 {% block content %}
 
-  <h1>Customer {{ customer.customer_id }}: ({{ customer }})</h1>
+  <h1>Passenger {{ customer.customer_id }}: ({{ customer }})</h1>
   <p>
-    <a href="{% url 'tickets:customers_list' %}">&larr; Back to Customers</a> |
+    <a href="{% url 'tickets:customers_list' %}">&larr; Back to Passengers</a> |
     <a href="{% url 'tickets:customer_update' customer.pk %}">Edit</a> |
     <a href="{% url 'tickets:customer_delete' customer.pk %}">Delete</a>
   </p>
 
   <ul>
-    <li><strong>Customer ID:</strong> {{ customer.pk }}</li>
+    <li><strong>Passenger ID:</strong> {{ customer.pk }}</li>
     <li><strong>Last Name:</strong> {{ customer.customer_lastname }}</li>
     <li><strong>First Name:</strong> {{ customer.customer_firstname }}</li>
     <li><strong>Middle Initial:</strong> {{ customer.middle_initial }}</li>
