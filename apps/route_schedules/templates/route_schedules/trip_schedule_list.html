@@ -8,27 +8,13 @@
 
     <form method="get" class="filters">
         <div class="filter-group">
-            <label for="id_origin_station">Origin</label>
-            <select id="id_origin_station" name="origin_station">
-                <option value="">Any</option>
-                {% for station in stations %}
-                    <option value="{{ station.pk }}" {% if request.GET.origin_station == station.pk|stringformat:"s" %}selected{% endif %}>
-                        {{ station.station_name }}
-                    </option>
-                {% endfor %}
-            </select>     
+            <label for="{{ form.origin.id_for_label }}">Origin</label>
+            {{ form.origin }}     
         </div>
 
         <div class="filter-group">
-            <label for="id_destination_station">Destination</label>
-            <select id="id_destination_station" name="destination_station">
-                <option value="">Any</option>
-                {% for station in stations %}
-                    <option value="{{ station.pk }}" {% if request.GET.destination_station == station.pk|stringformat:"s" %}selected{% endif %}>
-                        {{ station.station_name }}
-                    </option>
-                {% endfor %}
-            </select>     
+            <label for="{{ form.destination.id_for_label }}">Destination</label>
+            {{ form.destination }} 
         </div>
 
         <div class="filter-actions">
