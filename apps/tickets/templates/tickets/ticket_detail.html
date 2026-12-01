@@ -5,7 +5,7 @@
 
   <h1>Ticket {{ ticket.pk }}</h1>
   <p>
-    <a href="{% url 'tickets:ticket_list' %}">&larr; Back to Tickets</a> |
+    <a href="{% url 'tickets:tickets_list' %}">&larr; Back to Tickets</a> |
     <a href="{% url 'tickets:ticket_update' ticket.pk %}">Edit</a> |
     <a href="{% url 'tickets:ticket_delete' ticket.pk %}">Delete</a>
   </p>
