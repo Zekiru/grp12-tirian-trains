@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Crew | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Maintenance Crew</h1>
+  <p><a href="{% url 'trains:crew_create' %}">+ Add Crewmate</a></p>
+
+  <form method="get" class="filters">
+    <div class="filter-group">
+      <label for="id_search">Search Crew</label>
+      <input id="id_search" type="text" name="search" value="{{ request.GET.search }}" placeholder="First or last name...">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ordering">Sort By</label>
+      <select id="id_ordering" name="ordering">
+        <option value="crew_lastname" {% if request.GET.ordering == "crew_lastname" %}selected{% endif %}>Last Name (A–Z)</option>
+        <option value="-crew_lastname" {% if request.GET.ordering == "-crew_lastname" %}selected{% endif %}>Last Name (Z–A)</option>
+        <option value="crew_firstname" {% if request.GET.ordering == "crew_firstname" %}selected{% endif %}>First Name (A–Z)</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit">Apply</button>
+      <a href="{% url 'trains:crew_list' %}">Reset</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Display</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for member in crew_members %}
+        <tr>
+          <td>{{ member.pk }}</td>
+          <td>{{ member.crew_firstname }}</td>
+          <td>{{ member.crew_lastname }}</td>
+          <td><a href="{% url 'trains:crew_detail' member.pk %}">{{ member }}</a></td>
+          <td>
+            <a href="{% url 'trains:crew_update' member.pk %}">Edit</a> |
+            <a href="{% url 'trains:crew_delete' member.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No maintenance crew found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}

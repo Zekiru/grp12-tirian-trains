@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Train {{ train.train_id }} | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Train {{ train.train_id }} ({{ train.model_series }}-{{ train.model_number }})</h1>
+  <p>
+    <a href="{% url 'trains:train_list' %}">&larr; Back to Trains</a> |
+    <a href="{% url 'trains:train_update' train.train_id %}">Edit</a> |
+    <a href="{% url 'trains:train_delete' train.train_id %}">Delete</a>
+  </p>
+
+  <ul>
+    <li><strong>Train ID:</strong> {{ train.train_id }}</li>
+    <li><strong>Model:</strong> {{ train.model_series }}-{{ train.model_number }}</li>
+    <li><strong>Max Speed:</strong> {{ train.max_speed }} km/h</li>
+    <li><strong>Seats:</strong> {{ train.seat_count }} | <strong>Toilets:</strong> {{ train.toilet_count }}</li>
+    <li><strong>Reclining Seats:</strong> {{ train.reclining_seats|yesno:"Yes,No" }}</li>
+    <li><strong>Folding Tables:</strong> {{ train.folding_tables|yesno:"Yes,No" }}</li>
+    <li><strong>Disability Access:</strong> {{ train.disability_access|yesno:"Yes,No" }}</li>
+    <li><strong>Luggage Storage:</strong> {{ train.luggage_storage|yesno:"Yes,No" }}</li>
+    <li><strong>Vending Machines:</strong> {{ train.vending_machines|yesno:"Yes,No" }}</li>
+    <li><strong>Food Service:</strong> {{ train.food_service|yesno:"Yes,No" }}</li>
+  </ul>
+
+  <h2>Maintenance History</h2>
+  <p><a href="{% url 'trains:maintenance_create' %}?train={{ train.pk }}">+ Add Maintenance Record</a></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Crew in Charge</th>
+        <th>Tasks</th>
+        <th>Condition</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs_pagination.items %}
+        <tr>
+          <td>{{ log.maintenance_date }}</td>
+          <td><a href="{% url 'trains:crew_detail' log.crew.pk %}">{{ log.crew }}</a></td>
+          <td>{{ log.task }}</td>
+          <td>{{ log.get_condition_display }}</td>
+          <td>{{ log.description|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No maintenance logs recorded for this train.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=logs_pagination %}
+{% endblock %}

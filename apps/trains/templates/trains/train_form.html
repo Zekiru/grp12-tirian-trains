@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if train %}Edit Train {{ train.train_id }}{% else %}Add Train{% endif %}{% endblock %}
+
+{% block content %}
+  <h1>{% if train %}Edit Train {{ train.train_id }}{% else %}Add Train{% endif %}</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+    <a href="{% url 'trains:train_list' %}">Cancel</a>
+  </form>
+{% endblock %}
