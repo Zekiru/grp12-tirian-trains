@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Itinerary {{ ticket.pk }} | Tirian Trains{% endblock %}
+
+{% block content %}
+<h1>{{ itinerary.ticket }}: Leg {{itinerary.trip_order}}</h1>
+<p>
+    <a href="{% url 'tickets:ticket_itineraries_list' %}">&larr; Back to Itineraries</a> |
+    <a href="{% url 'tickets:ticket_itinerary_delete' ticket.pk %}">Delete</a>
+</p>
+
+<ul>
+    <li><strong>Itinerary ID:</strong> {{ itinerary.id }}</li>
+    <li><strong>Ticket:</strong> <a href="{% url 'tickets:ticket_detail' ticket.id %}"></a>{{ itinerary.ticket }}</li>
+    <li><strong>Leg:</strong> {{ itinerary.trip_order }}</li>
+    <li><strong>Origin:</strong> {{ itinerary.origin_station }}</li>
+    <li><strong>Destination:</strong> {{ itinerary.destination_station }}</li>
+    <li><strong>Journey Cost:</strong> {{ itinerary.journey_cost }}</li>
+    <li><strong>Travel Time:</strong> {{ itinerary.total_travel_duration }}</li>
+    <li><strong>Customer ID:</strong> {{ ticket.customer_id }}</li>
+    <li><strong>Customer:</strong> <a href="{% url 'tickets:customer_detail' ticket.customer_id %}">{{ ticket.customer }}</a></li>
+</ul>
+
+{% endblock %}

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import timedelta
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -18,8 +18,8 @@ from ..models import TicketItinerary, Ticket, Customer, ItinerarySegment
 from .utils import resolve_ordering
 
 ITINERARY_ALLOWED_ORDERING = {
-    "ticket__ticket_pk",
-    "-ticket__ticket_pk",
+    "ticket__id",
+    "-ticket__id",
     "journey_cost",
     "-journey_cost",
     "total_travel_duration",
@@ -76,8 +76,8 @@ def list_itineraries(
         qs = qs.filter(total_travel_duration__lte=duration_to)
 
     order_by = resolve_ordering(
-        ordering, ITINERARY_ALLOWED_ORDERING, "-ticket__ticket_pk")
-    qs = qs.order_by(order_by, "-id")
+        ordering, ITINERARY_ALLOWED_ORDERING, "-ticket__id")
+    qs = qs.order_by(order_by, "ticket__id", "trip_order")
 
     return paginate_items(
         qs,
@@ -100,10 +100,10 @@ def list_schedules(
         "ticket_itinerary").all()
 
     if ticket_itinerary_pk:
-        qs = qs.filter(ticket_itinerary_pk__iexact=ticket_itinerary_pk.strip())
+        qs = qs.filter(itinerary_id__exact=ticket_itinerary_pk)
 
     if ticket_itinerary_pk is not None:
-        qs = qs.filter(tticket_itinerary_pk=ticket_itinerary_pk)
+        qs = qs.filter(itinerary_id=ticket_itinerary_pk)
 
     order_by = resolve_ordering(
         ordering, ITINERARY_ALLOWED_ORDERING, "segment_order")
@@ -119,7 +119,7 @@ def list_schedules(
 
 def get_itinerary(*, pk: int) -> TicketItinerary:
     """Retrieve a single Itinerary with related ticket and customer preloaded."""
-    return TicketItinerary.objects.select_related("ticket", "customer").get(pk=pk)
+    return TicketItinerary.objects.select_related("ticket", "ticket__customer").get(pk=pk)
 
 
 @transaction.atomic
