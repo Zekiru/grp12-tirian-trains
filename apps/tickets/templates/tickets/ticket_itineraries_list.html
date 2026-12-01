@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Itineraries | Tirian Trains{% endblock %}
+
+{% block content %}
+  <h1>Itineraries</h1>
+  <p><a href="{% url 'tickets:ticket_itinerary_create' %}">+ Add Itinerary</a></p>
+
+    <div class="filter-group">
+      <label for="id_ticket_id">Ticket ID</label>
+      <input id="id_ticket_id" type="text" name="ticket_id" value="{{ request.GET.ticket_id }}" placeholder="e.g. 12" size="10">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_cost_from">Minimum Cost</label>
+      <input id="id_cost_from" type="int" name="cost_from" value="{{ request.GET.cost_from }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_cost_to">Maximum Cost</label>
+      <input id="id_cost_to" type="int" name="cost_to" value="{{ request.GET.cost_to }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_duration_from">Minimum Duration in Minutes</label>
+      <input id="id_duration_from" type="number" name="duration_from" value="{{ request.GET.duration_from }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_duration_to">Maximum Duration in Minutes</label>
+      <input id="id_duration_to" type="number" name="duration_to" value="{{ request.GET.duration_to }}">
+    </div>
+
+    <div class="filter-group">
+      <label for="id_customer">Passenger</label>
+      <select id="id_customer" name="customer">
+        <option value="">All Passengers</option>
+        {% for itinerary in itineraries %}
+          <option value="{{ customer.pk }}" {% if request.GET.customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ itinerary.ticket.customer }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="id_ordering">Sort By</label>
+      <select id="id_ordering" name="ordering">
+        <option value="ticket__id" {% if request.GET.ordering == "ticket__id" %}selected{% endif %}>Ticket ID (Low-High)</option>
+        <option value="-ticket__id" {% if request.GET.ordering == "-ticket__id" %}selected{% endif %}>Ticket ID (High-Low)</option>
+        <option value="journey_cost" {% if request.GET.ordering == "journey_cost" %}selected{% endif %}>Journey Cost (Lowest)</option>
+        <option value="-journey_cost" {% if request.GET.ordering == "-journey_cost" %}selected{% endif %}>Journey Cost (Highest)</option>
+        <option value="-total_travel_duration" {% if request.GET.ordering == "-total_travel_duration" %}selected{% endif %}>Travel Time (Lowest)</option>
+        <option value="total_travel_duration" {% if request.GET.ordering == "total_travel_duration" %}selected{% endif %}>Travel Time (Highest)</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit">Apply</button>
+      <a href="{% url 'tickets:ticket_itineraries_list' %}">Reset</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Itinerary ID</th>
+        <th>Origin</th>
+        <th>Destination</th>
+        <th>Journey Cost</th>
+        <th>Travel Time</th>
+        <th>Customer</th>
+        <th>Ticket ID</th>
+        <th>Trip Order</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for itinerary in itineraries %}
+        <tr>
+          <td><a href="{% url 'tickets:ticket_itinerary_detail' itinerary.id %}">{{ itinerary.id }}</td>
+          <td>{{ itinerary.origin_station }}</td>
+          <td>{{ itinerary.destination_station }}</td>
+          <td>{{ itinerary.journey_cost }}</td>
+          <td>{{ itinerary.total_travel_duration }}</td>
+          <td><a href="{% url 'tickets:customer_detail' itinerary.ticket.customer_id %}">{{ itinerary.ticket.customer }}</td>
+          <td><a href="{% url 'tickets:ticket_detail' itinerary.ticket.id %}">{{ itinerary.ticket }}</td>
+          <td>{{ itinerary.trip_order }}</td>
+          <td>
+            <a href="{% url 'tickets:ticket_itinerary_delete' itinerary.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No itineraries found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "partials/pagination.html" with pagination=pagination %}
+{% endblock %}

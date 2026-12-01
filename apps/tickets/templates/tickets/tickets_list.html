@@ -26,9 +26,9 @@
     </div>
 
     <div class="filter-group">
-      <label for="id_customer">Customer</label>
+      <label for="id_customer">Passenger</label>
       <select id="id_customer" name="customer">
-        <option value="">All Customers</option>
+        <option value="">All Passengers</option>
         {% for customer in customers %}
           <option value="{{ customer.pk }}" {% if request.GET.customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ customer }}</option>
         {% endfor %}
