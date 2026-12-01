@@ -20,8 +20,6 @@ from .utils import resolve_ordering
 TICKET_ALLOWED_ORDERING = {
     "id",
     "-id",
-    "customer_id",
-    "-customer_id",
     "purchase_date",
     "-purchase_date",
     "total_cost",
@@ -36,7 +34,9 @@ def list_tickets(
     *,
     search: str | None = None,
     customer: str | None = None,
-    ordering: str | None = "-purchase_date",
+    date_from: date | str | None = None,
+    date_to: date | str | None = None,
+    ordering: str | None = "id",
     page: int | str | None = 1,
     page_size: int | str | None = DEFAULT_PAGE_SIZE,
     request: HttpRequest | None = None,
@@ -53,7 +53,7 @@ def list_tickets(
             )
 
             if term.isdigit():
-                query |= Q(pk=int(term)) | Q(customer_id=int(term))
+                query |= Q(pk=int(term))
 
             qs = qs.filter(query)
 
@@ -63,8 +63,14 @@ def list_tickets(
         except (TypeError, ValueError):
             pass
 
+    if date_from:
+        qs = qs.filter(purchase_date__gte=date_from)
+
+    if date_to:
+        qs = qs.filter(purchase_date__lte=date_to)
+
     order_by = resolve_ordering(
-        ordering, TICKET_ALLOWED_ORDERING, "-purchase_date")
+        ordering, TICKET_ALLOWED_ORDERING, "id")
     qs = qs.order_by(order_by, "pk")
 
     return paginate_items(

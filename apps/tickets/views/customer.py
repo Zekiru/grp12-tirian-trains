@@ -29,6 +29,8 @@ class CustomersListView(TemplateView):
             customer_firstname=params.get("customer_firstname"),
             customer_lastname=params.get("customer_lastname"),
             gender=params.get("gender"),
+            date_from=params.get("date_from"),
+            date_to=params.get("date_to"),
             ordering=params.get("ordering", "customer_lastname"),
             request=self.request,
         )

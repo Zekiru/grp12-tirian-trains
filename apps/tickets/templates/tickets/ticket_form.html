@@ -8,6 +8,6 @@
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Save</button>
-    <a href="{% url 'tickets:ticket_list' %}">Cancel</a>
+    <a href="{% url 'tickets:tickets_list' %}">Cancel</a>
   </form>
 {% endblock %}
