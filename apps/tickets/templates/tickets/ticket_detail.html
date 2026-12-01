@@ -12,13 +12,54 @@
 
   <ul>
     <li><strong>Ticket ID:</strong> {{ ticket.pk }}</li>
-    <li><strong>Customer ID:</strong> {{ ticket.customer_id }}</li>
-    <li><strong>Customer:</strong> <a href="{% url 'tickets:customer_detail' ticket.customer_id %}">{{ ticket.customer }}</a></li>
+    <li><strong>Passenger ID:</strong> {{ ticket.customer_id }}</li>
+    <li><strong>Passenger:</strong> <a href="{% url 'tickets:customer_detail' ticket.customer_id %}">{{ ticket.customer }}</a></li>
     <li><strong>Purchase Date:</strong> {{ ticket.purchase_date }}</li>
     <li><strong>Total Cost:</strong> {{ ticket.total_cost }}</li>
   </ul>
 
-  <h2>Tickets Bought by {{ ticket.customer }}</h2>
+   <!-- Ticket Itinerary stuff here -->
+  <h2>TRIP ITINERARY</h2>
+  <table class="itinerary-table">
+    <thead>
+      <tr>
+        <th>Train #</th>
+        <th>Origin</th>
+        <th>Destination</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Duration</th>
+        <th>Cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for itinerary in ticket_itineraries %}
+        {% for seg in itinerary.segments.all %}
+          <tr>
+            <td>{{ seg.schedule.train }}</td>
+            <td>{{ seg.schedule.origin_station }}</td>
+            <td>{{ seg.schedule.destination_station }}</td>
+            <td>{{ seg.schedule.departure_time|time:"H:i" }}</td>
+            <td>{{ seg.schedule.arrival_time|time:"H:i" }}</td>
+            <td>{% if forloop.first %}{{ itinerary.total_travel_duration }}{% endif %}</td>
+            <td>{% if forloop.first %}{{ itinerary.journey_cost }} Lion coins{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">No segments recorded</td>
+            <td>{{ itinerary.total_travel_duration }}</td>
+            <td>{{ itinerary.journey_cost }} Lion coins</td>
+          </tr>
+        {% endfor %}
+      {% empty %}
+        <tr>
+          <td colspan="7">No trip itinerary assigned to this ticket.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+    <h2>Other Tickets Bought by {{ ticket.customer }}</h2>
   <table>
     <thead>
       <tr>
@@ -31,7 +72,7 @@
     <tbody>
       {% for customer_ticket in customer_tickets %}
         <tr>
-          <td>{{ customer_ticket.pk }}</td>
+          <td><a href="{% url 'tickets:ticket_detail' customer_ticket.pk %}">{{ customer_ticket.pk }}</a></td>
           <td>{{ customer_ticket.purchase_date }}</td>
           <td>{{ customer_ticket.total_cost }}</td>
           <td>
@@ -40,14 +81,10 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">No tickets found for this customer.</td></tr>
+        <tr><td colspan="4">No tickets found for this passenger.</td></tr>
       {% endfor %}
     </tbody>
   </table>
 
   {% include "partials/pagination.html" with pagination=customer_tickets_pagination %}
-
-  <!-- Ticket Itinerary stuff here -->
-  <h1>Ticket Itinerary stuff goes here</h1>
-
 {% endblock %}

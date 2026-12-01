@@ -1,12 +1,14 @@
+from multiprocessing import context
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Prefetch
 from django.http import Http404, HttpResponseRedirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import DeleteView, DetailView, FormView, TemplateView, UpdateView
 
 from ..forms import TicketForm
-from ..models import Customer, Ticket
+from ..models import Customer, Ticket, ItinerarySegment, TicketItinerary
 from ..services.ticket import (
     create_ticket,
     delete_ticket,
@@ -69,6 +71,21 @@ class TicketDetailView(DetailView):
 
         context["customer_tickets_pagination"] = pagination
         context["customer_tickets"] = pagination.items
+        
+        segments_qs = (
+            ItinerarySegment.objects.select_related(
+                "schedule__train",
+                "schedule__origin_station",
+                "schedule__destination_station",
+            )
+            .order_by("segment_order")
+        )
+        context["ticket_itineraries"] = (
+            TicketItinerary.objects.filter(ticket=self.object)
+            .prefetch_related(Prefetch("segments", queryset=segments_qs))
+            .order_by("trip_order")
+        )
+
         return context
 
 
@@ -79,11 +96,15 @@ class TicketCreateView(FormView):
 
     def form_valid(self, form):
         try:
-            create_ticket(**form.cleaned_data)
+            ticket = create_ticket(**form.cleaned_data)
         except ValidationError as exc:
             form.add_error(None, exc)
             return self.form_invalid(form)
         messages.success(self.request, "Ticket created.")
+        
+        if ticket and ticket.pk:
+            self.success_url = reverse("tickets:ticket_detail", kwargs={"pk": ticket.pk})
+
         return super().form_valid(form)
 
 
