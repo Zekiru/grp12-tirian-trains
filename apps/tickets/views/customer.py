@@ -28,6 +28,7 @@ class CustomersListView(TemplateView):
             search=params.get("search"),
             customer_firstname=params.get("customer_firstname"),
             customer_lastname=params.get("customer_lastname"),
+            gender=params.get("gender"),
             ordering=params.get("ordering", "customer_lastname"),
             request=self.request,
         )
@@ -58,7 +59,7 @@ class CustomerDetailView(DetailView):
 class CustomerCreateView(FormView):
     template_name = "tickets/customer_form.html"
     form_class = CustomerForm
-    success_url = reverse_lazy("tickets:customer_list")
+    success_url = reverse_lazy("tickets:customers_list")
 
     def form_valid(self, form):
         try:

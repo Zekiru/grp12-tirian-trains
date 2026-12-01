@@ -105,13 +105,20 @@ def get_customer(*, pk: int) -> Customer:
 @transaction.atomic
 def create_customer(
     *,
-    customer_firstname: str,
     customer_lastname: str,
+    customer_firstname: str,
+    middle_initial: str,
+    birth_date: date,
+    gender: int = 0, 
 ) -> Customer:
     """Validate and create a new Customer."""
     customer = Customer(
-        customer_firstname=customer_firstname.strip(),
         customer_lastname=customer_lastname.strip(),
+        customer_firstname=customer_firstname.strip(),
+        middle_initial=middle_initial.strip(),
+        birth_date=birth_date,
+        gender=gender,
+
     )
     customer.full_clean()
     customer.save()

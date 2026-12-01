@@ -7,6 +7,12 @@ class CustomerForm(forms.ModelForm):
         model = Customer
         fields = ['customer_lastname', 'customer_firstname',
                   'middle_initial', 'birth_date', 'gender']
+        widgets = {
+            'birth_date': forms.DateInput(
+                attrs={'type': 'date'},
+                format='%Y-%m-%d',
+            ),
+        }
 
 
 class CustomerSearchForm(forms.Form):
