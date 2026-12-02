@@ -19,7 +19,7 @@ class TripSearchForm(forms.Form):
 
     search = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={"placeholder": "Train ID, route, station..."}),
+        widget=forms.TextInput(attrs={"placeholder": "ID, route, station..."}),
     )
 
     origin = forms.ModelChoiceField(
