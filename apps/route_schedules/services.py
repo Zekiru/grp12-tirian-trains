@@ -3,8 +3,15 @@ from django.db import IntegrityError, transaction
 
 from .models import TripSchedule, TrainStation, Route, RouteStation, SSeries, ASeries, ASeriesLink
 
+from django.http import HttpRequest
 from django.db.models import Q
 from collections import defaultdict, deque
+
+from apps.core.pagination import (
+    DEFAULT_PAGE_SIZE,
+    PaginationResult,
+    paginate_items,
+)
 
 S_SERIES = "S-Series"
 A_SERIES = "A-Series"
@@ -24,7 +31,10 @@ def get_trip_schedules(
         origin=None, destination=None, search=None,
         date_from=None, date_to=None,
         min_cost=None, max_cost=None, ordering=None,
-    ):
+        page: int | str | None = 1,
+        page_size: int | str | None = DEFAULT_PAGE_SIZE,
+        request: HttpRequest | None = None,
+    ) -> PaginationResult[TripSchedule]:
     trips = TripSchedule.objects.select_related(
         "train",
         "route",
@@ -58,9 +68,16 @@ def get_trip_schedules(
         trips = trips.filter(trip_cost__lte=max_cost)
 
     if ordering:
-        return trips.order_by(ordering)
+        trips = trips.order_by(ordering)
+    else:
+        trips = trips.order_by("trip_date", "departure_time")
     
-    return trips.order_by("trip_date", "departure_time")
+    return paginate_items (
+        trips,
+        page=page,
+        page_size=page_size,
+        request=request,
+    )
 
 
 def get_trip_schedule(schedule_id):
