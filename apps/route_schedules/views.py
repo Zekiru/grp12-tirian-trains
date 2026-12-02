@@ -8,12 +8,16 @@ def trip_schedule_list(request):
     form = TripSearchForm(request.GET or None)
     filters = form.cleaned_data if form.is_valid() else {}
     
-    trips = get_trip_schedules(**filters)
+    pagination = get_trip_schedules(
+        **filters,
+        page=request.GET.get("page", 1),
+        request=request,
+    )
 
     return render(
         request,
         "route_schedules/trip_schedule_list.html",
-        {"form": form, "trips": trips,},
+        {"form": form, "pagination": pagination, "trips": pagination.items},
     )
 
 
